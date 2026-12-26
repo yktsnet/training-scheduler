@@ -27,6 +27,8 @@ func cleanupTestJSON(t *testing.T) {
 	}
 }
 
+// Guarantee: POST /api/admin/login returns 200 for a password that matches ADMIN_PASSWORD.
+// Guarantee: POST /api/admin/login returns a token for a password that matches ADMIN_PASSWORD.
 func TestAdminLogin_Success(t *testing.T) {
 	db := setupTestDB(t)
 	h := &AdminHandler{DB: db}
@@ -62,6 +64,7 @@ func TestAdminLogin_Success(t *testing.T) {
 	}
 }
 
+// Guarantee: POST /api/admin/login returns 401 for a wrong password.
 func TestAdminLogin_Failure(t *testing.T) {
 	db := setupTestDB(t)
 	h := &AdminHandler{DB: db}
@@ -107,6 +110,8 @@ func TestAdminLogin_DefaultPasswordWhenEnvUnset(t *testing.T) {
 	}
 }
 
+// Guarantee: The admin API returns 401 when the X-Admin-Token header is absent.
+// Guarantee: The admin API lets a request through when it has the correct X-Admin-Token.
 func TestAdminAuthMiddleware(t *testing.T) {
 	router := gin.New()
 	router.Use(AdminAuthMiddleware())
@@ -133,6 +138,8 @@ func TestAdminAuthMiddleware(t *testing.T) {
 	}
 }
 
+// Guarantee: POST /api/admin/menus saves the menu.
+// Guarantee: POST /api/admin/menus returns the menu, with its ID assigned, with 200.
 func TestAdminCreateMenu_Success(t *testing.T) {
 	defer cleanupTestJSON(t)
 	db := setupTestDB(t)
@@ -165,6 +172,8 @@ func TestAdminCreateMenu_Success(t *testing.T) {
 	}
 }
 
+// Guarantee: POST /api/admin/menus returns 400 when days is 0 or less.
+// Guarantee: POST /api/admin/menus does not save a menu whose days is 0 or less.
 func TestAdminCreateMenu_InvalidDays(t *testing.T) {
 	defer cleanupTestJSON(t)
 	db := setupTestDB(t)
@@ -192,6 +201,7 @@ func TestAdminCreateMenu_InvalidDays(t *testing.T) {
 	}
 }
 
+// Guarantee: PUT /api/admin/menus/:id rewrites the menu's name and days.
 func TestAdminUpdateMenu_Success(t *testing.T) {
 	defer cleanupTestJSON(t)
 	db := setupTestDB(t)
@@ -218,6 +228,8 @@ func TestAdminUpdateMenu_Success(t *testing.T) {
 	}
 }
 
+// Guarantee: PUT /api/admin/menus/:id returns 400 when days is 0 or less.
+// Guarantee: PUT /api/admin/menus/:id does not change the menu on a submission whose days is 0 or less.
 func TestAdminUpdateMenu_InvalidDays(t *testing.T) {
 	defer cleanupTestJSON(t)
 	db := setupTestDB(t)
@@ -244,6 +256,8 @@ func TestAdminUpdateMenu_InvalidDays(t *testing.T) {
 	}
 }
 
+// Guarantee: DELETE /api/admin/menus/:id deletes the menu.
+// Guarantee: DELETE /api/admin/menus/:id also deletes that menu's Plan and Progress records.
 func TestAdminDeleteMenu_Success(t *testing.T) {
 	defer cleanupTestJSON(t)
 	db := setupTestDB(t)
@@ -283,6 +297,8 @@ func TestAdminDeleteMenu_Success(t *testing.T) {
 		t.Error("associated progresses were not deleted")
 	}
 }
+
+// Guarantee: The admin API returns 401 for a wrong X-Admin-Token.
 func TestAdminAuthMiddleware_WrongToken(t *testing.T) {
 	router := gin.New()
 	router.Use(AdminAuthMiddleware())
@@ -299,6 +315,7 @@ func TestAdminAuthMiddleware_WrongToken(t *testing.T) {
 	}
 }
 
+// Guarantee: GET /api/admin/menus returns all registered menus.
 func TestAdminGetMenus_ReturnsAll(t *testing.T) {
 	db := setupTestDB(t)
 	createTestMenu(t, db, "Go基礎", 5)
@@ -322,6 +339,7 @@ func TestAdminGetMenus_ReturnsAll(t *testing.T) {
 	}
 }
 
+// Guarantee: PUT /api/admin/menus/:id returns 404 for a nonexistent ID.
 func TestAdminUpdateMenu_NonexistentID_Returns404(t *testing.T) {
 	defer cleanupTestJSON(t)
 	db := setupTestDB(t)
@@ -339,6 +357,7 @@ func TestAdminUpdateMenu_NonexistentID_Returns404(t *testing.T) {
 	}
 }
 
+// Guarantee: DELETE /api/admin/menus/:id returns 404 for a nonexistent ID.
 func TestAdminDeleteMenu_NonexistentID_Returns404(t *testing.T) {
 	defer cleanupTestJSON(t)
 	db := setupTestDB(t)
@@ -355,6 +374,7 @@ func TestAdminDeleteMenu_NonexistentID_Returns404(t *testing.T) {
 }
 
 // テストの cwd（handlers/）からは書き出し先が internal/database/menu_config.json に解決される
+// Guarantee: POST /api/admin/menus writes all menus as they are after saving to menu_config.json.
 func TestAdminCreateMenu_WritesMenuConfigJSON(t *testing.T) {
 	defer cleanupTestJSON(t)
 	db := setupTestDB(t)
