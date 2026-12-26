@@ -35,7 +35,7 @@ Behavior not listed here is not a promise and may change without notice.
 | POST /api/menus/select creates that user's plan for each selected menu. | `TestSaveSelection_CreatesNewPlans` |
 | The content of a plan created by POST /api/menus/select begins with the line 【メニュー名 研修計画（計N日間）】, where メニュー名 is the menu name and N is the number of days. | `TestSaveSelection_CreatesNewPlans` |
 | The content of a plan created by POST /api/menus/select has the lines from 1日目： through N日目：. | `TestSaveSelection_CreatesNewPlans` |
-| For an existing plan, POST /api/menus/select rewrites the leading header line with the current menu name and number of days. | `TestSaveSelection_UpdatesHeaderOnly` |
+| For an existing plan whose content begins with 【…】, POST /api/menus/select replaces that header with one that has the current menu name and number of days. | `TestSaveSelection_UpdatesHeaderOnly` |
 | POST /api/menus/select does not change the second and later lines of an existing plan. | `TestSaveSelection_UpdatesHeaderOnly` |
 | POST /api/menus/select deletes the plans of menus that were not selected. | `TestSaveSelection_DeletesDeselectedPlans` |
 | POST /api/menus/select ignores a nonexistent menu_id and returns 200. | `TestSaveSelection_NonexistentMenuID_NoOp` |
@@ -59,7 +59,7 @@ Behavior not listed here is not a promise and may change without notice.
 | GET /api/plans returns an empty array with 200 when the X-User-Id header is absent. | `TestGetPlans_NoAuth_ReturnsEmpty` |
 | POST /api/plans/:id returns 404 for a nonexistent ID. | `TestUpdatePlan_NonexistentID_Returns404` |
 | POST /api/plans/:id returns 404 when someone other than the owner sends it. | `TestUpdatePlan_OnlyOwnerCanUpdate` |
-| POST /api/plans/:id does not change content even when someone other than the owner sends it. | `TestUpdatePlan_OnlyOwnerCanUpdate` |
+| POST /api/plans/:id does not change content when someone other than the owner sends it. | `TestUpdatePlan_OnlyOwnerCanUpdate` |
 | POST /api/plans/:id returns 200 when the owner sends it. | `TestUpdatePlan_OwnerUpdatesContent` |
 | POST /api/plans/:id replaces the plan with the content the owner sent. | `TestUpdatePlan_OwnerUpdatesContent` |
 | GET /api/plans does not include other users' plans. | `TestGetPlans_ExcludesOtherUsers` |

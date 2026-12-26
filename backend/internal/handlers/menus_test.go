@@ -76,7 +76,7 @@ func TestSaveSelection_CreatesNewPlans(t *testing.T) {
 }
 
 // SaveSelection は既存プランのヘッダー1行目だけを更新し、ボディ内容を保持する
-// Guarantee: For an existing plan, POST /api/menus/select rewrites the leading header line with the current menu name and number of days.
+// Guarantee: For an existing plan whose content begins with 【…】, POST /api/menus/select replaces that header with one that has the current menu name and number of days.
 // Guarantee: POST /api/menus/select does not change the second and later lines of an existing plan.
 func TestSaveSelection_UpdatesHeaderOnly(t *testing.T) {
 	db := setupTestDB(t)

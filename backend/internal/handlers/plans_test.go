@@ -87,7 +87,7 @@ func TestUpdatePlan_NonexistentID_Returns404(t *testing.T) {
 }
 
 // Guarantee: POST /api/plans/:id returns 404 when someone other than the owner sends it.
-// Guarantee: POST /api/plans/:id does not change content even when someone other than the owner sends it.
+// Guarantee: POST /api/plans/:id does not change content when someone other than the owner sends it.
 func TestUpdatePlan_OnlyOwnerCanUpdate(t *testing.T) {
 	db := setupTestDB(t)
 	owner := createTestUser(t, db, "🐼")
