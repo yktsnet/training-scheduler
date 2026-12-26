@@ -12,6 +12,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// Guarantee: GET /api/plans returns plans with menu_name attached.
 func TestGetPlans_ReturnsWithMenuName(t *testing.T) {
 	db := setupTestDB(t)
 	user := createTestUser(t, db, "🦊")
@@ -43,6 +44,7 @@ func TestGetPlans_ReturnsWithMenuName(t *testing.T) {
 	}
 }
 
+// Guarantee: GET /api/plans returns an empty array with 200 when the X-User-Id header is absent.
 func TestGetPlans_NoAuth_ReturnsEmpty(t *testing.T) {
 	db := setupTestDB(t)
 	h := &PlansHandler{DB: db}
@@ -63,6 +65,7 @@ func TestGetPlans_NoAuth_ReturnsEmpty(t *testing.T) {
 	}
 }
 
+// Guarantee: POST /api/plans/:id returns 404 for a nonexistent ID.
 func TestUpdatePlan_NonexistentID_Returns404(t *testing.T) {
 	db := setupTestDB(t)
 	user := createTestUser(t, db, "🐿")
@@ -83,6 +86,8 @@ func TestUpdatePlan_NonexistentID_Returns404(t *testing.T) {
 	}
 }
 
+// Guarantee: POST /api/plans/:id returns 404 when someone other than the owner sends it.
+// Guarantee: POST /api/plans/:id does not change content when someone other than the owner sends it.
 func TestUpdatePlan_OnlyOwnerCanUpdate(t *testing.T) {
 	db := setupTestDB(t)
 	owner := createTestUser(t, db, "🐼")
@@ -113,6 +118,8 @@ func TestUpdatePlan_OnlyOwnerCanUpdate(t *testing.T) {
 	}
 }
 
+// Guarantee: POST /api/plans/:id returns 200 when the owner sends it.
+// Guarantee: POST /api/plans/:id replaces the plan with the content the owner sent.
 func TestUpdatePlan_OwnerUpdatesContent(t *testing.T) {
 	db := setupTestDB(t)
 	owner := createTestUser(t, db, "🐧")
@@ -140,6 +147,7 @@ func TestUpdatePlan_OwnerUpdatesContent(t *testing.T) {
 	}
 }
 
+// Guarantee: GET /api/plans does not include other users' plans.
 func TestGetPlans_ExcludesOtherUsers(t *testing.T) {
 	db := setupTestDB(t)
 	me := createTestUser(t, db, "🐳")

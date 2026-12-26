@@ -12,6 +12,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// Guarantee: POST /api/reports saves a daily report with the date and content sent.
 func TestSaveReport_Creates(t *testing.T) {
 	db := setupTestDB(t)
 	user := createTestUser(t, db, "🦊")
@@ -37,6 +38,7 @@ func TestSaveReport_Creates(t *testing.T) {
 	}
 }
 
+// Guarantee: On a second submission for the same user and the same date, POST /api/reports rewrites content without adding a row.
 func TestSaveReport_Upserts(t *testing.T) {
 	db := setupTestDB(t)
 	user := createTestUser(t, db, "🐼")
@@ -69,6 +71,7 @@ func TestSaveReport_Upserts(t *testing.T) {
 	}
 }
 
+// Guarantee: POST /api/reports returns 401 when the X-User-Id header is absent.
 func TestSaveReport_NoAuth_Returns401(t *testing.T) {
 	db := setupTestDB(t)
 	h := &ReportsHandler{DB: db}
@@ -86,6 +89,7 @@ func TestSaveReport_NoAuth_Returns401(t *testing.T) {
 	}
 }
 
+// Guarantee: GET /api/reports returns an empty array with 200 when the X-User-Id header is absent.
 func TestGetReports_NoAuth_ReturnsEmpty(t *testing.T) {
 	db := setupTestDB(t)
 	h := &ReportsHandler{DB: db}
@@ -106,6 +110,7 @@ func TestGetReports_NoAuth_ReturnsEmpty(t *testing.T) {
 	}
 }
 
+// Guarantee: GET /api/reports returns daily reports with the newest date first.
 func TestGetReports_OrderedByDateDesc(t *testing.T) {
 	db := setupTestDB(t)
 	user := createTestUser(t, db, "🐯")
@@ -135,6 +140,7 @@ func TestGetReports_OrderedByDateDesc(t *testing.T) {
 	}
 }
 
+// Guarantee: GET /api/reports does not include other users' daily reports.
 func TestGetReports_ExcludesOtherUsers(t *testing.T) {
 	db := setupTestDB(t)
 	me := createTestUser(t, db, "🐳")

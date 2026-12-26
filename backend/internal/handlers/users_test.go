@@ -12,6 +12,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// Guarantee: GET /api/users returns an empty array with 200 when there are no users at all.
 func TestGetUsers_Empty(t *testing.T) {
 	db := setupTestDB(t)
 	h := &UsersHandler{DB: db}
@@ -32,6 +33,10 @@ func TestGetUsers_Empty(t *testing.T) {
 	}
 }
 
+// Guarantee: POST /api/users creates a user from emoji and initial.
+// Guarantee: POST /api/users returns the created user with 200.
+// Guarantee: POST /api/users saves initial in uppercase.
+// Guarantee: POST /api/users gives the created user a nonzero ID.
 func TestCreateUser_Success(t *testing.T) {
 	db := setupTestDB(t)
 	h := &UsersHandler{DB: db}
@@ -60,6 +65,7 @@ func TestCreateUser_Success(t *testing.T) {
 	}
 }
 
+// Guarantee: POST /api/users returns 400 when the same emoji is already registered.
 func TestCreateUser_DuplicateEmoji(t *testing.T) {
 	db := setupTestDB(t)
 	h := &UsersHandler{DB: db}
@@ -87,6 +93,9 @@ func TestCreateUser_DuplicateEmoji(t *testing.T) {
 	}
 }
 
+// Guarantee: POST /api/users returns 400 when initial is an empty string or only whitespace.
+// Guarantee: POST /api/users returns 400 when initial is 4 or more characters.
+// Guarantee: POST /api/users accepts a 3-character initial.
 func TestCreateUser_InitialValidation(t *testing.T) {
 	db := setupTestDB(t)
 	h := &UsersHandler{DB: db}
@@ -133,6 +142,7 @@ func TestCreateUser_InitialValidation(t *testing.T) {
 	}
 }
 
+// Guarantee: POST /api/users returns 400 when emoji is absent.
 func TestCreateUser_EmojiRequired(t *testing.T) {
 	db := setupTestDB(t)
 	h := &UsersHandler{DB: db}
@@ -150,6 +160,7 @@ func TestCreateUser_EmojiRequired(t *testing.T) {
 	}
 }
 
+// Guarantee: DELETE /api/users/:id returns 200 even for a nonexistent ID.
 func TestDeleteUser_NonexistentID_NoOp(t *testing.T) {
 	db := setupTestDB(t)
 	h := &UsersHandler{DB: db}
@@ -165,6 +176,7 @@ func TestDeleteUser_NonexistentID_NoOp(t *testing.T) {
 	}
 }
 
+// Guarantee: DELETE /api/users/:id also deletes that user's Plan, Report and Progress records.
 func TestDeleteUser_CascadesRelatedData(t *testing.T) {
 	db := setupTestDB(t)
 	user := createTestUser(t, db, "🐻")

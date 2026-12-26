@@ -13,6 +13,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// Guarantee: GET /api/menus returns all registered menus.
 func TestGetMenus_ReturnsAll(t *testing.T) {
 	db := setupTestDB(t)
 	createTestMenu(t, db, "Go基礎", 5)
@@ -36,6 +37,9 @@ func TestGetMenus_ReturnsAll(t *testing.T) {
 	}
 }
 
+// Guarantee: POST /api/menus/select creates that user's plan for each selected menu.
+// Guarantee: The content of a plan created by POST /api/menus/select begins with the line 【メニュー名 研修計画（計N日間）】, where メニュー名 is the menu name and N is the number of days.
+// Guarantee: The content of a plan created by POST /api/menus/select has the lines from 1日目： through N日目：.
 func TestSaveSelection_CreatesNewPlans(t *testing.T) {
 	db := setupTestDB(t)
 	user := createTestUser(t, db, "🦅")
@@ -72,6 +76,8 @@ func TestSaveSelection_CreatesNewPlans(t *testing.T) {
 }
 
 // SaveSelection は既存プランのヘッダー1行目だけを更新し、ボディ内容を保持する
+// Guarantee: For an existing plan whose content begins with 【…】, POST /api/menus/select replaces that header with one that has the current menu name and number of days.
+// Guarantee: POST /api/menus/select does not change the second and later lines of an existing plan.
 func TestSaveSelection_UpdatesHeaderOnly(t *testing.T) {
 	db := setupTestDB(t)
 	user := createTestUser(t, db, "🦉")
@@ -111,6 +117,7 @@ func TestSaveSelection_UpdatesHeaderOnly(t *testing.T) {
 }
 
 // 選択解除されたメニューのプランは削除される
+// Guarantee: POST /api/menus/select deletes the plans of menus that were not selected.
 func TestSaveSelection_DeletesDeselectedPlans(t *testing.T) {
 	db := setupTestDB(t)
 	user := createTestUser(t, db, "🐬")
@@ -148,6 +155,7 @@ func TestSaveSelection_DeletesDeselectedPlans(t *testing.T) {
 	}
 }
 
+// Guarantee: POST /api/menus/select ignores a nonexistent menu_id and returns 200.
 func TestSaveSelection_NonexistentMenuID_NoOp(t *testing.T) {
 	db := setupTestDB(t)
 	user := createTestUser(t, db, "🦫")
@@ -174,6 +182,7 @@ func TestSaveSelection_NonexistentMenuID_NoOp(t *testing.T) {
 	}
 }
 
+// Guarantee: POST /api/menus/select returns 401 when the X-User-Id header is absent.
 func TestSaveSelection_NoAuth_Returns401(t *testing.T) {
 	db := setupTestDB(t)
 	h := &MenusHandler{DB: db}

@@ -12,6 +12,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// Guarantee: GET /api/overview sets target_days of a menu that has no Progress to the menu's number of days.
 func TestGetOverview_FallsBackToMenuDays(t *testing.T) {
 	db := setupTestDB(t)
 	user := createTestUser(t, db, "🦁")
@@ -44,6 +45,7 @@ func TestGetOverview_FallsBackToMenuDays(t *testing.T) {
 	}
 }
 
+// Guarantee: GET /api/overview sets target_days of a menu that has a Progress to the Progress value.
 func TestGetOverview_UsesProgressTargetDaysWhenPresent(t *testing.T) {
 	db := setupTestDB(t)
 	user := createTestUser(t, db, "🦔")
@@ -75,6 +77,7 @@ func TestGetOverview_UsesProgressTargetDaysWhenPresent(t *testing.T) {
 	}
 }
 
+// Guarantee: On a second submission for the same user and the same menu, POST /api/overview rewrites offset_days without adding a row.
 func TestUpdateOverview_UpsertsProgress(t *testing.T) {
 	db := setupTestDB(t)
 	user := createTestUser(t, db, "🐨")
@@ -109,6 +112,7 @@ func TestUpdateOverview_UpsertsProgress(t *testing.T) {
 	}
 }
 
+// Guarantee: POST /api/overview returns 401 when the X-User-Id header is absent.
 func TestUpdateOverview_NoAuth_Returns401(t *testing.T) {
 	db := setupTestDB(t)
 	h := &OverviewHandler{DB: db}
@@ -125,6 +129,7 @@ func TestUpdateOverview_NoAuth_Returns401(t *testing.T) {
 	}
 }
 
+// Guarantee: GET /api/overview returns an empty array with 200 when the X-User-Id header is absent.
 func TestGetOverview_NoAuth_ReturnsEmpty(t *testing.T) {
 	db := setupTestDB(t)
 	h := &OverviewHandler{DB: db}
