@@ -112,6 +112,53 @@ func TestUpdateOverview_UpsertsProgress(t *testing.T) {
 	}
 }
 
+// Guarantee: On a second submission for the same user and the same menu, POST /api/overview rewrites offset_days without adding a row.
+func TestUpdateOverview_StoresZeroValuesAndKeepsOmittedFields(t *testing.T) {
+	db := setupTestDB(t)
+	user := createTestUser(t, db, "🐼")
+	other := createTestUser(t, db, "🐸")
+	menu := createTestMenu(t, db, "Go入門", 5)
+	db.Create(&models.Progress{UserID: other.ID, MenuID: menu.ID, StatusMemo: "他の人"})
+
+	h := &OverviewHandler{DB: db}
+	router := gin.New()
+	router.POST("/api/overview", h.UpdateOverview)
+
+	send := func(fields string) {
+		body := fmt.Sprintf(`{"menu_id": %d, %s}`, menu.ID, fields)
+		w := httptest.NewRecorder()
+		req := httptest.NewRequest(http.MethodPost, "/api/overview", bytes.NewBufferString(body))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-User-Id", fmt.Sprintf("%d", user.ID))
+		router.ServeHTTP(w, req)
+		if w.Code != http.StatusOK {
+			t.Fatalf("expected 200, got %d: %s", w.Code, w.Body.String())
+		}
+	}
+
+	send(`"start_date": "2026-01-05", "target_days": 9, "offset_days": 3, "status_memo": "順調", "is_completed": true`)
+	// id and user_id in the body must not redirect the update to another row
+	send(`"id": 1, "user_id": 2, "offset_days": 0, "status_memo": "", "is_completed": false`)
+
+	var rows []models.Progress
+	db.Where("user_id = ? AND menu_id = ?", user.ID, menu.ID).Find(&rows)
+	if len(rows) != 1 {
+		t.Fatalf("expected 1 progress row, got %d", len(rows))
+	}
+	got := rows[0]
+	if got.OffsetDays != 0 || got.StatusMemo != "" || got.IsCompleted {
+		t.Errorf("expected zero values to be stored, got %+v", got)
+	}
+	if got.StartDate != "2026-01-05" || got.TargetDays != 9 {
+		t.Errorf("expected omitted fields to be kept, got %+v", got)
+	}
+	var untouched models.Progress
+	db.Where("user_id = ?", other.ID).First(&untouched)
+	if untouched.StatusMemo != "他の人" {
+		t.Errorf("expected another user's progress to be untouched, got %+v", untouched)
+	}
+}
+
 // Guarantee: POST /api/overview returns 401 when the X-User-Id header is absent.
 func TestUpdateOverview_NoAuth_Returns401(t *testing.T) {
 	db := setupTestDB(t)

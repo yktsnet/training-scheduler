@@ -127,6 +127,16 @@ func TestCreateUser_InitialValidation(t *testing.T) {
 			body:       `{"emoji": "🦊", "initial": "abc"}`,
 			expectedCode: http.StatusOK,
 		},
+		{
+			name:       "valid 3 multibyte chars",
+			body:       `{"emoji": "🐻", "initial": "あいう"}`,
+			expectedCode: http.StatusOK,
+		},
+		{
+			name:       "too long multibyte initial",
+			body:       `{"emoji": "🐯", "initial": "あいうえ"}`,
+			expectedCode: http.StatusBadRequest,
+		},
 	}
 
 	for _, tc := range tests {

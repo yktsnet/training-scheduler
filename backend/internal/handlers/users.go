@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strings"
 	"training-scheduler/internal/models"
+	"unicode/utf8"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -36,7 +37,7 @@ func (h *UsersHandler) CreateUser(c *gin.Context) {
 
 	initial := strings.TrimSpace(req.Initial)
 	initial = strings.ToUpper(initial)
-	if len(initial) == 0 || len(initial) > 3 {
+	if initial == "" || utf8.RuneCountInString(initial) > 3 {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Initial must be between 1 and 3 characters"})
 		return
 	}
