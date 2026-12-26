@@ -48,6 +48,7 @@ Behavior not listed here is not a promise and may change without notice.
 | GET /api/overview sets target_days of a menu that has no Progress to the menu's number of days. | `TestGetOverview_FallsBackToMenuDays` |
 | GET /api/overview sets target_days of a menu that has a Progress to the Progress value. | `TestGetOverview_UsesProgressTargetDaysWhenPresent` |
 | On a second submission for the same user and the same menu, POST /api/overview rewrites offset_days without adding a row. | `TestUpdateOverview_UpsertsProgress` |
+| On a second submission for the same user and the same menu, POST /api/overview rewrites offset_days without adding a row. | `TestUpdateOverview_StoresZeroValuesAndKeepsOmittedFields` |
 | POST /api/overview returns 401 when the X-User-Id header is absent. | `TestUpdateOverview_NoAuth_Returns401` |
 | GET /api/overview returns an empty array with 200 when the X-User-Id header is absent. | `TestGetOverview_NoAuth_ReturnsEmpty` |
 

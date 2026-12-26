@@ -137,7 +137,7 @@ const calculateProgress = (item) => {
 
 const save = async (item) => {
   try {
-    await axios.post(`/api/overview/${item.id}`, item);
+    await axios.post('/api/overview', item);
   } catch (e) { console.error(e); }
 };
 

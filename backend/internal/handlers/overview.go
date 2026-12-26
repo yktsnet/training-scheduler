@@ -95,16 +95,25 @@ func (h *OverviewHandler) UpdateOverview(c *gin.Context) {
 	}
 
 	var req models.Progress
-	if err := c.ShouldBindJSON(&req); err != nil {
+	if err := c.ShouldBindBodyWithJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
 		return
 	}
-	req.UserID = uid
 
-	err := h.DB.Where("user_id = ? AND menu_id = ?", req.UserID, req.MenuID).
-		Assign(req).
-		FirstOrCreate(&req).Error
-	if err != nil {
+	var progress models.Progress
+	if err := h.DB.Where("user_id = ? AND menu_id = ?", uid, req.MenuID).Limit(1).Find(&progress).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	id := progress.ID
+	// Bind over the saved row: fields sent as 0, "" or false are stored, and omitted fields keep their value
+	if err := c.ShouldBindBodyWithJSON(&progress); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
+		return
+	}
+	progress.ID, progress.UserID = id, uid
+
+	if err := h.DB.Omit("Menu").Save(&progress).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
