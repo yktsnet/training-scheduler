@@ -100,7 +100,7 @@ func TestUpdatePlan_OnlyOwnerCanUpdate(t *testing.T) {
 	router := gin.New()
 	router.POST("/api/plans/:id", h.UpdatePlan)
 
-	// 他人が更新しようとすると 404（RowsAffected == 0）で、内容は変わらない
+	// If another person tries to update it, 404 (RowsAffected == 0) and the content does not change
 	body := `{"content": "改ざん"}`
 	w := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodPost, fmt.Sprintf("/api/plans/%d", plan.ID), bytes.NewBufferString(body))

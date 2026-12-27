@@ -1,41 +1,41 @@
 # CLAUDE.md
 
-## コマンド
+## Commands
 
-- Docker 起動: `docker compose up --build`（:5000、SQLite は named volume に永続化）
-- ビルド（frontend embed 込み単一バイナリ）: `make build`
-- テスト: `make test`（in-memory SQLite、外部依存なし）
-- 開発: `make dev-dist`（初回スタブ）→ `make dev-back`（:5000）/ `make dev-front`（:5173 HMR）
+- Start with Docker: `docker compose up --build` (:5000; SQLite persists in a named volume)
+- Build (single binary with the frontend embedded): `make build`
+- Test: `make test` (in-memory SQLite, no external dependencies)
+- Development: `make dev-dist` (stub, first time only) → `make dev-back` (:5000) / `make dev-front` (:5173 HMR)
 
-## アーキテクチャの要点
+## Architecture essentials
 
-- 単一 Go バイナリ。frontend のビルド資産を `go:embed`（`backend/dist`）で同梱する。
-- 研修メニューの原本は `backend/internal/database/menu_config.json`。起動時に DB へ同期し、管理画面の編集はこの JSON へ書き戻す。DB ファイルは生成物。
-- DB は SQLite（Pure Go ドライバ）。
+- A single Go binary. The frontend build assets are bundled with `go:embed` (`backend/dist`).
+- The original of the training menus is `backend/internal/database/menu_config.json`. It is synced to the DB at startup, and edits in the admin screen are written back to this JSON. The DB file is generated.
+- The DB is SQLite (pure Go driver).
 
-## 規約
+## Conventions
 
 ### Go (backend)
 
-- モデルのフィールドは Go 側 PascalCase、JSON タグは snake_case（例: `OffsetDays float64 json:"offset_days"`）。GORM 制約はタグで宣言する。
-- 複合ユニークなど非自明な制約はフィールド直上にコメントで意図を書く（例: Report の `uniqueIndex:idx_report_user_date`）。
-- テストは同パッケージの `*_test.go`。共通セットアップは `testutil_test.go` に置き、in-memory SQLite を使う（外部依存なし）。
+- Model fields are PascalCase on the Go side and snake_case in JSON tags (e.g. `OffsetDays float64 json:"offset_days"`). Declare GORM constraints with tags.
+- For non-obvious constraints such as compound uniqueness, write the intent in a comment right above the field (e.g. `uniqueIndex:idx_report_user_date` of Report).
+- Tests are `*_test.go` in the same package. Put shared setup in `testutil_test.go` and use in-memory SQLite (no external dependencies).
 
 ### Vue (frontend)
 
-- 画面は `src/views/{Name}View.vue`、再利用部品は `src/components/` に PascalCase。
-- ルーティングは `src/router/index.js` に集約。
-- API レスポンスの snake_case をそのまま受ける（backend の JSON タグに一致させる）。
+- Screens are `src/views/{Name}View.vue`; reusable parts go in `src/components/` in PascalCase.
+- Routing is gathered in `src/router/index.js`.
+- Receive the snake_case of API responses as is (matching the JSON tags of the backend).
 
-## 保証
+## Guarantees
 
-`backend/` が `/api` 配下に公開する HTTP エンドポイントの約束（ステータスコード・レスポンスの中身・DB に残る結果として外から観測できる振る舞い）は、それを守るテストの直前に `// Guarantee: <英語の1文>` で書く。frontend の画面や見た目、手で確かめる操作、frontend のビルド検査、管理者トークンの作り方などハンドラ内部の実装、静的ファイルの配信は保証にしない。
+The promises of the HTTP endpoints that `backend/` exposes under `/api` (behavior observable from outside as status codes, response contents, and results left in the DB) are written as `// Guarantee: <one English sentence>` right before the test that holds them. The screens and appearance of the frontend, operations checked by hand, the build check of the frontend, the internal implementation of handlers such as how the admin token is made, and the serving of static files are not guarantees.
 
-- 保証を追加・変更・廃止する前に、Issue の保証節に英文と日本語訳を置き、user の承認を受ける
-- コメントを直したら `python3 .claude/scripts/guarantees.py list --write` で `docs/guarantees.md` を書き出す。手では直さない
-- commit の前に `python3 .claude/scripts/guarantees.py changed` を実行し、承認に無い既存の保証が出たら user に聞く
+- Before adding, changing or removing a guarantee, put the English sentence and its Japanese translation in the issue's 保証 section and get the user's approval
+- After editing the comments, regenerate `docs/guarantees.md` with `python3 .claude/scripts/guarantees.py list --write`. Do not edit it by hand
+- Before committing, run `python3 .claude/scripts/guarantees.py changed` and ask the user about any existing guarantee it reports that was not approved
 
 ## 検証手段
 
 - backend: `make test`
-- frontend: `cd frontend && npm ci && npm run build`（ビルド成功＝型/参照の静的確認）
+- frontend: `cd frontend && npm ci && npm run build` (a successful build = a static check of types/references)

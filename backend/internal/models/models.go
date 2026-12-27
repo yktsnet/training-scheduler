@@ -1,13 +1,13 @@
 package models
 
-// User (アニマルユーザー)
+// User (animal user)
 type User struct {
 	ID      uint   `gorm:"primaryKey" json:"id"`
 	Emoji   string `gorm:"type:varchar(10);unique;not null" json:"emoji"`
 	Initial string `gorm:"type:varchar(10);not null;default:''" json:"initial"`
 }
 
-// Menu (研修メニュー)
+// Menu (training menu)
 type Menu struct {
 	ID            uint   `gorm:"primaryKey" json:"id"`
 	Name          string `gorm:"type:varchar(100);not null" json:"name"`
@@ -19,7 +19,7 @@ type Menu struct {
 	Difficulty    int    `json:"difficulty"`
 }
 
-// Plan (研修計画)
+// Plan (training plan)
 type Plan struct {
 	ID      uint   `gorm:"primaryKey" json:"id"`
 	UserID  uint   `gorm:"not null" json:"user_id"`
@@ -28,8 +28,8 @@ type Plan struct {
 	Menu    Menu   `gorm:"foreignKey:MenuID" json:"menu,omitempty"`
 }
 
-// Report (日報)
-// UserID + Date の複合ユニーク制約 → OnConflict upsert に必要
+// Report (daily report)
+// Compound unique constraint on UserID + Date -> needed for the OnConflict upsert
 type Report struct {
 	ID      uint   `gorm:"primaryKey" json:"id"`
 	UserID  uint   `gorm:"not null;uniqueIndex:idx_report_user_date" json:"user_id"`
@@ -37,7 +37,7 @@ type Report struct {
 	Content string `gorm:"type:text" json:"content"`
 }
 
-// Progress (進捗状況)
+// Progress (state of progress)
 type Progress struct {
 	ID          uint    `gorm:"primaryKey" json:"id"`
 	UserID      uint    `gorm:"not null" json:"user_id"`

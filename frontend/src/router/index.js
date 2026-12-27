@@ -21,9 +21,9 @@ export const router = createRouter({
   routes,
 })
 
-// ナビゲーションガード：ロードマップ未生成時の遷移制限
+// Navigation guard: restricts transitions while no roadmap has been generated
 router.beforeEach(async (to, from, next) => {
-  // 管理者ルートの場合はガードを通さない
+  // Admin routes do not go through the guard
   if (to.path.startsWith('/admin')) {
     return next()
   }
@@ -33,10 +33,10 @@ router.beforeEach(async (to, from, next) => {
     return next()
   }
 
-  // 「1. Select Menu」以外のタブにアクセスしようとした場合
+  // When trying to access a tab other than "1. Select Menu"
   if (to.path !== '/') {
     try {
-      // プランの有無をバックエンドから確認
+      // Check with the backend whether there are plans
       const res = await axios.get('/api/plans', {
         headers: { 'X-User-Id': activeAnimalId }
       })

@@ -13,15 +13,15 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// テスト用のクリーンアップ（テスト中に作られる一時的なJSONファイルを削除）
+// Cleanup for tests (removes temporary JSON files created during the tests)
 func cleanupTestJSON(t *testing.T) {
 	t.Helper()
-	// テスト時にカレントディレクトリ(backend/internal/handlers)内に作られる可能性のある
-	// "internal/database/menu_config.json" を削除する
+	// Remove "internal/database/menu_config.json", which may be created
+	// in the current directory (backend/internal/handlers) during the tests
 	path := "internal/database/menu_config.json"
 	if _, err := os.Stat(path); err == nil {
 		os.Remove(path)
-		// 親ディレクトリも空なら削除
+		// Remove the parent directory too if it is empty
 		os.Remove("internal/database")
 		os.Remove("internal")
 	}
@@ -36,7 +36,7 @@ func TestAdminLogin_Success(t *testing.T) {
 	router := gin.New()
 	router.POST("/api/admin/login", h.Login)
 
-	// ADMIN_PASSWORD 環境変数を設定 (テスト終了時にクリーンアップ)
+	// Set the ADMIN_PASSWORD environment variable (cleaned up when the test ends)
 	origPassword := os.Getenv("ADMIN_PASSWORD")
 	os.Setenv("ADMIN_PASSWORD", "testpass123")
 	defer func() {
@@ -72,7 +72,7 @@ func TestAdminLogin_Failure(t *testing.T) {
 	router := gin.New()
 	router.POST("/api/admin/login", h.Login)
 
-	// 無効なパスワード
+	// Invalid password
 	body := `{"password": "wrongpassword"}`
 	w := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodPost, "/api/admin/login", bytes.NewBufferString(body))
@@ -119,7 +119,7 @@ func TestAdminAuthMiddleware(t *testing.T) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
 	})
 
-	// 1. ヘッダーなし (401)
+	// 1. No header (401)
 	w1 := httptest.NewRecorder()
 	req1 := httptest.NewRequest(http.MethodGet, "/api/admin/test", nil)
 	router.ServeHTTP(w1, req1)
@@ -127,7 +127,7 @@ func TestAdminAuthMiddleware(t *testing.T) {
 		t.Errorf("expected 401, got %d", w1.Code)
 	}
 
-	// 2. 正しいトークン (200)
+	// 2. Correct token (200)
 	w2 := httptest.NewRecorder()
 	req2 := httptest.NewRequest(http.MethodGet, "/api/admin/test", nil)
 	token := getAdminToken()
@@ -164,7 +164,7 @@ func TestAdminCreateMenu_Success(t *testing.T) {
 		t.Errorf("invalid created menu: %+v", menu)
 	}
 
-	// DBに保存されているか確認
+	// Check that it is saved in the DB
 	var count int64
 	db.Model(&models.Menu{}).Where("name = ?", "Docker入門").Count(&count)
 	if count != 1 {
@@ -264,7 +264,7 @@ func TestAdminDeleteMenu_Success(t *testing.T) {
 	menu := createTestMenu(t, db, "消されるメニュー", 2)
 	user := createTestUser(t, db, "🐰")
 
-	// 関連データを作成
+	// Create related data
 	db.Create(&models.Plan{UserID: user.ID, MenuID: menu.ID, Content: "plan"})
 	db.Create(&models.Progress{UserID: user.ID, MenuID: menu.ID, OffsetDays: 1})
 
@@ -280,14 +280,14 @@ func TestAdminDeleteMenu_Success(t *testing.T) {
 		t.Errorf("expected 200, got %d: %s", w.Code, w.Body.String())
 	}
 
-	// 削除されたか確認
+	// Check that it was deleted
 	var count int64
 	db.Model(&models.Menu{}).Where("id = ?", menu.ID).Count(&count)
 	if count != 0 {
 		t.Error("menu was not deleted")
 	}
 
-	// 関連計画・進捗も削除されたか確認
+	// Check that the related plans and progresses were deleted too
 	db.Model(&models.Plan{}).Where("menu_id = ?", menu.ID).Count(&count)
 	if count != 0 {
 		t.Error("associated plans were not deleted")
@@ -373,7 +373,7 @@ func TestAdminDeleteMenu_NonexistentID_Returns404(t *testing.T) {
 	}
 }
 
-// テストの cwd（handlers/）からは書き出し先が internal/database/menu_config.json に解決される
+// From the cwd of the tests (handlers/), the output location resolves to internal/database/menu_config.json
 // Guarantee: POST /api/admin/menus writes all menus as they are after saving to menu_config.json.
 func TestAdminCreateMenu_WritesMenuConfigJSON(t *testing.T) {
 	defer cleanupTestJSON(t)

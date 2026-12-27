@@ -109,7 +109,7 @@ const enterEditMode = (day) => {
 };
 
 const exitEditMode = async (day) => {
-  // 空白でなければ保存
+  // Save if not blank
   if (day.content.trim()) {
     try {
       await axios.post(`/api/reports/${day.date}`, { content: day.content });
@@ -119,7 +119,7 @@ const exitEditMode = async (day) => {
   }
   setTimeout(() => {
     day.isEditing = false;
-    // 保存したのが「今日の枠」だった場合、リストを更新して正式なレコードとして表示
+    // If what was saved is today's slot, update the list and show it as a proper record
     if (day.date === todayStr) fetchReports();
   }, 100);
 };
@@ -147,7 +147,7 @@ onMounted(fetchReports);
 </script>
 
 <style scoped>
-/* Tab2 (PlanView) 準拠のデザイン */
+/* Design following Tab2 (PlanView) */
 .plan-view { padding-bottom: 80px; max-width: 900px; margin: 0 auto; }
 .view-header { margin-bottom: 2.5rem; }
 .title-en { font-size: 1.75rem; font-weight: 900; color: #0f172a; margin-bottom: 0.5rem; }
@@ -180,7 +180,7 @@ onMounted(fetchReports);
   display: flex; justify-content: space-between; align-items: center;
 }
 
-/* ヘッダー左側のレイアウト：番号エリアを消してスッキリ */
+/* Layout of the left side of the header, without the number area */
 .header-left { display: flex; align-items: center; }
 
 .item-name { font-size: 1.25rem; font-weight: 800; margin: 0; color: #0f172a; }
@@ -219,7 +219,7 @@ textarea { background-image: linear-gradient(#f1f5f9 1px, transparent 1px); back
 .fade-enter-from, .fade-leave-to { opacity: 0; }
 .placeholder { color: #94a3b8; font-style: italic; }
 
-/* ========== モバイル対応のレスポンシブスタイル ========== */
+/* ========== Responsive styles for mobile ========== */
 @media (max-width: 768px) {
   .plan-view { padding-bottom: 40px; }
   .view-header { margin-bottom: 1.5rem; }

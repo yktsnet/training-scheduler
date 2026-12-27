@@ -19,8 +19,8 @@ import (
 	"gorm.io/gorm"
 )
 
-// frontend/dist の中身をバイナリに埋め込む
-// ※実行前に frontend/dist を backend/dist にコピーしておく必要があります
+// Embed the contents of frontend/dist in the binary
+// Note: frontend/dist must be copied to backend/dist before running
 //go:embed dist/*
 var frontendFS embed.FS
 
@@ -49,29 +49,29 @@ func loadEnv() {
 }
 
 func main() {
-	// 環境変数のロード (.env)
+	// Load environment variables (.env)
 	loadEnv()
 
-	// 1. データベース接続 (SQLite)
+	// 1. Connect to the database (SQLite)
 	db, err := gorm.Open(sqlite.Open(database.GetDatabasePath()), &gorm.Config{})
 	if err != nil {
 		log.Fatalf("failed to connect database: %v", err)
 	}
 
-	// 2. マイグレーションの実行
+	// 2. Run the migration
 	err = db.AutoMigrate(&models.User{}, &models.Menu{}, &models.Plan{}, &models.Report{}, &models.Progress{})
 	if err != nil {
 		log.Fatalf("failed to migrate database: %v", err)
 	}
 
-	// 3. マスターデータの初期投入/同期 または デモモード初期化
+	// 3. Initial insert/sync of the master data, or demo mode initialization
 	isDemoMode := os.Getenv("DEMO_MODE") != "false"
 	if isDemoMode {
 		log.Println("Demo mode is ENABLED. Seeding demo data...")
 		if err := database.SeedDemoData(db); err != nil {
 			log.Fatalf("failed to seed demo data: %v", err)
 		}
-		// 30分ごとの自動リセット監視 Goroutine を開始
+		// Start the goroutine that watches for the automatic reset every 30 minutes
 		go func() {
 			ticker := time.NewTicker(30 * time.Minute)
 			for range ticker.C {
@@ -92,10 +92,10 @@ func main() {
 		}
 	}
 
-	// 4. Ginルーターの初期化
+	// 4. Initialize the Gin router
 	r := gin.Default()
 
-	// 5. CORSの設定 (開発環境用)
+	// 5. Set up CORS (for the development environment)
 	r.Use(cors.New(cors.Config{
 		AllowOrigins:     []string{"http://localhost:5173", "http://localhost:5000"},
 		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
@@ -105,7 +105,7 @@ func main() {
 		MaxAge:           12 * time.Hour,
 	}))
 
-	// ハンドラーのインスタンス化
+	// Instantiate the handlers
 	menusHandler := &handlers.MenusHandler{DB: db}
 	usersHandler := &handlers.UsersHandler{DB: db}
 	plansHandler := &handlers.PlansHandler{DB: db}
@@ -113,8 +113,8 @@ func main() {
 	overviewHandler := &handlers.OverviewHandler{DB: db}
 	adminHandler := &handlers.AdminHandler{DB: db}
 
-	// 6. ルーティングの登録
-	// APIグループ化
+	// 6. Register the routes
+	// Group the API
 	api := r.Group("/api")
 	{
 		api.GET("/menus", menusHandler.GetMenus)
@@ -133,7 +133,7 @@ func main() {
 		api.GET("/overview", overviewHandler.GetOverview)
 		api.POST("/overview", overviewHandler.UpdateOverview)
 
-		// 管理者用ルート
+		// Routes for administrators
 		api.POST("/admin/login", adminHandler.Login)
 		admin := api.Group("/admin")
 		admin.Use(handlers.AdminAuthMiddleware())
@@ -145,35 +145,35 @@ func main() {
 		}
 	}
 
-	// 7. 静的ファイルとSPAルーティングの設定
-	// embedしたFSから "dist" ディレクトリをルートとして取り出す
+	// 7. Set up static files and SPA routing
+	// Take the "dist" directory out of the embedded FS as the root
 	publicFS, _ := fs.Sub(frontendFS, "dist")
 	staticServer := http.FileServer(http.FS(publicFS))
 
-	// API以外のリクエストをフロントエンドに振り分ける
+	// Route requests other than the API to the frontend
 	r.NoRoute(func(c *gin.Context) {
 		path := c.Request.URL.Path
 
-		// /api で始まるリクエストがここに来た場合は、純粋な404を返す
+		// If a request starting with /api gets here, return a plain 404
 		if strings.HasPrefix(path, "/api") {
 			c.JSON(http.StatusNotFound, gin.H{"error": "API route not found"})
 			return
 		}
 
-		// 静的ファイル（js, css, png等）が存在するか確認
+		// Check whether the static file (js, css, png, etc.) exists
 		_, err := publicFS.Open(strings.TrimPrefix(path, "/"))
 		if err == nil {
-			// ファイルが存在すればそれを返す
+			// Return the file if it exists
 			staticServer.ServeHTTP(c.Writer, c.Request)
 			return
 		}
 
-		// ファイルが存在しない、またはルートへのアクセスは index.html を返す (Vue Router用)
+		// If the file does not exist, or for access to the root, return index.html (for Vue Router)
 		indexData, _ := frontendFS.ReadFile("dist/index.html")
 		c.Data(http.StatusOK, "text/html; charset=utf-8", indexData)
 	})
 
-	// 5000番ポートでサーバー起動
+	// Start the server on port 5000
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "5000"

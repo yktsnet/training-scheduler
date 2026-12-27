@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     
-    <!-- アニマル選択モーダル（管理者ルートでは非表示） -->
+    <!-- Animal selection modal (hidden on admin routes) -->
     <div v-if="showAnimalModal && !isAdminRoute" class="animal-overlay">
       <div class="animal-modal">
         <h2>Who are you? 🐾</h2>
@@ -32,14 +32,14 @@
       </div>
     </div>
 
-    <!-- 管理者用ルートの場合：ヘッダーやモーダル制御なしで直接描画 -->
+    <!-- Admin routes: render directly, without the header or modal control -->
     <template v-if="isAdminRoute">
       <main class="content-area">
         <router-view :key="$route.fullPath" />
       </main>
     </template>
 
-    <!-- 一般アニマルユーザー用ルートの場合 -->
+    <!-- Routes for general animal users -->
     <template v-else-if="activeAnimal && !showAnimalModal">
       <header class="main-header">
         <h1 class="brand">Training Scheduler 📅</h1>
@@ -141,7 +141,7 @@ const fetchUsers = async () => {
       }
     }
 
-    // すでにDBに登録済みアニマルがある場合（デモモード時のダミー🐶等）は最初のユーザーで自動ログイン
+    // If animals are already registered in the DB (such as the dummy 🐶 in demo mode), log in automatically as the first user
     if (users.value.length > 0) {
       await login(users.value[0]);
     }
@@ -160,7 +160,7 @@ const login = async (user) => {
 
 const createUser = async (emoji) => {
   const initialInput = prompt("あなたのイニシャルを入力してください（英大文字1〜3文字、例: YT）:");
-  if (initialInput === null) return; // キャンセルされた場合
+  if (initialInput === null) return; // when canceled
   
   const initial = initialInput.trim().toUpperCase();
   if (initial.length < 1 || initial.length > 3) {
@@ -203,7 +203,7 @@ watch(() => route.path, checkRoadmapStatus);
 </script>
 
 <style scoped>
-/* ========== 元のスタイル ========== */
+/* ========== Original styles ========== */
 .app-container {
   max-width: 1000px;
   margin: 0 auto;
@@ -227,7 +227,7 @@ watch(() => route.path, checkRoadmapStatus);
   font-weight: 800;
   color: var(--text-main, #0f172a);
   letter-spacing: -0.025em;
-  margin-bottom: 0.5rem; /* 少し詰めました */
+  margin-bottom: 0.5rem; /* slightly tightened */
 }
 
 .tab-nav {
@@ -389,7 +389,7 @@ watch(() => route.path, checkRoadmapStatus);
   color: var(--primary, #4f46e5);
 }
 
-/* ========== モバイル対応のレスポンシブスタイル ========== */
+/* ========== Responsive styles for mobile ========== */
 @media (max-width: 640px) {
   .app-container {
     padding: 1rem 0.75rem;

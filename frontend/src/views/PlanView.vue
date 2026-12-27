@@ -79,14 +79,14 @@ import axios from 'axios';
 const plans = ref([]);
 const isLoading = ref(true);
 
-// カスタムディレクティブ: 自動フォーカス
+// Custom directive: autofocus
 const vFocus = {
   mounted: (el) => el.focus()
 };
 
 const fetchPlans = async () => {
   try {
-    // マスターメニューと現在の計画を同時に取得
+    // Get the master menus and the current plans at the same time
     const [menusRes, plansRes] = await Promise.all([
       axios.get('/api/menus'),
       axios.get('/api/plans')
@@ -94,9 +94,9 @@ const fetchPlans = async () => {
 
     const allMenus = menusRes.data;
 
-    // 各プランに対して、マスターデータ上のインデックスを紐付ける
+    // Link each plan to its index in the master data
     plans.value = plansRes.data.map(p => {
-      // menu_name をキーにして、マスターリストの何番目かを探す
+      // Find the position in the master list with menu_name as the key
       const masterIndex = allMenus.findIndex(m => m.name === p.menu_name);
       return { 
         ...p, 
@@ -105,7 +105,7 @@ const fetchPlans = async () => {
       };
     });
 
-    // 表示順もマスターデータのインデックス順にソートする（整合性のため）
+    // Sort the display order by the index in the master data too (for consistency)
     plans.value.sort((a, b) => a.displayIndex - b.displayIndex);
 
   } catch (e) {
@@ -142,7 +142,7 @@ onMounted(fetchPlans);
 </script>
 
 <style scoped>
-/* 前回確定した高品質デザイン（style.cssに依存しない独立したルール）を維持 */
+/* Independent rules that do not rely on style.css */
 .plan-view { padding-bottom: 80px; max-width: 900px; margin: 0 auto; }
 .view-header { margin-bottom: 2.5rem; }
 .title-en { font-size: 1.75rem; font-weight: 900; color: #0f172a; margin-bottom: 0.5rem; }
@@ -177,7 +177,7 @@ onMounted(fetchPlans);
 
 .header-left { display: flex; align-items: center; gap: 1.25rem; }
 
-/* インデックス番号のデザイン：Tab1と完全に同期 */
+/* Design of the index number: fully in sync with Tab1 */
 .index-text { font-size: 1.2rem; font-weight: 900; color: #94a3b8; min-width: 1.5rem; }
 .card-active .index-text { color: #4f46e5; }
 
@@ -208,7 +208,7 @@ textarea { background-image: linear-gradient(#f1f5f9 1px, transparent 1px); back
 .fade-enter-active, .fade-leave-active { transition: opacity 0.1s ease; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
 
-/* ========== モバイル対応のレスポンシブスタイル ========== */
+/* ========== Responsive styles for mobile ========== */
 @media (max-width: 768px) {
   .plan-view { padding-bottom: 40px; }
   .view-header { margin-bottom: 1.5rem; }

@@ -19,7 +19,7 @@ type AdminHandler struct {
 	DB *gorm.DB
 }
 
-// getAdminToken は現在の ADMIN_PASSWORD (未設定時は admin123) の SHA256 ハッシュを返します
+// getAdminToken returns the SHA256 hash of the current ADMIN_PASSWORD (admin123 if not set)
 func getAdminToken() string {
 	pwd := os.Getenv("ADMIN_PASSWORD")
 	if pwd == "" {
@@ -29,7 +29,7 @@ func getAdminToken() string {
 	return hex.EncodeToString(hash[:])
 }
 
-// AdminAuthMiddleware は X-Admin-Token ヘッダーを検証するミドルウェアです
+// AdminAuthMiddleware is middleware that verifies the X-Admin-Token header
 func AdminAuthMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		token := c.GetHeader("X-Admin-Token")
@@ -64,13 +64,13 @@ func (h *AdminHandler) Login(c *gin.Context) {
 		return
 	}
 
-	// 認証成功時、ハッシュ化したトークンを返す
+	// On successful authentication, return the hashed token
 	c.JSON(http.StatusOK, gin.H{
 		"token": getAdminToken(),
 	})
 }
 
-// GET /api/admin/menus (すべてのメニューを取得)
+// GET /api/admin/menus (get all menus)
 func (h *AdminHandler) GetMenus(c *gin.Context) {
 	var menus []models.Menu
 	if err := h.DB.Order("id asc").Find(&menus).Error; err != nil {
@@ -80,7 +80,7 @@ func (h *AdminHandler) GetMenus(c *gin.Context) {
 	c.JSON(http.StatusOK, menus)
 }
 
-// POST /api/admin/menus (新規メニュー作成)
+// POST /api/admin/menus (create a new menu)
 func (h *AdminHandler) CreateMenu(c *gin.Context) {
 	var menu models.Menu
 	if err := c.ShouldBindJSON(&menu); err != nil {
@@ -93,7 +93,7 @@ func (h *AdminHandler) CreateMenu(c *gin.Context) {
 		return
 	}
 
-	// 新規登録のため ID をゼロ値にして自動採番させる
+	// Set the ID to zero so that it is numbered automatically as a new record
 	menu.ID = 0
 
 	if err := h.DB.Create(&menu).Error; err != nil {
@@ -101,7 +101,7 @@ func (h *AdminHandler) CreateMenu(c *gin.Context) {
 		return
 	}
 
-	// menu_config.json の書き出し
+	// Write out menu_config.json
 	if err := h.rewriteMenuConfigJSON(); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to sync JSON: " + err.Error()})
 		return
@@ -110,7 +110,7 @@ func (h *AdminHandler) CreateMenu(c *gin.Context) {
 	c.JSON(http.StatusOK, menu)
 }
 
-// PUT /api/admin/menus/:id (メニュー更新)
+// PUT /api/admin/menus/:id (update a menu)
 func (h *AdminHandler) UpdateMenu(c *gin.Context) {
 	idStr := c.Param("id")
 	id, err := strconv.ParseUint(idStr, 10, 64)
@@ -143,7 +143,7 @@ func (h *AdminHandler) UpdateMenu(c *gin.Context) {
 		return
 	}
 
-	// menu_config.json の書き出し
+	// Write out menu_config.json
 	if err := h.rewriteMenuConfigJSON(); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to sync JSON: " + err.Error()})
 		return
@@ -152,7 +152,7 @@ func (h *AdminHandler) UpdateMenu(c *gin.Context) {
 	c.JSON(http.StatusOK, req)
 }
 
-// DELETE /api/admin/menus/:id (メニュー削除 ＆ 関連データ削除)
+// DELETE /api/admin/menus/:id (delete a menu and its related data)
 func (h *AdminHandler) DeleteMenu(c *gin.Context) {
 	idStr := c.Param("id")
 	id, err := strconv.ParseUint(idStr, 10, 64)
@@ -168,15 +168,15 @@ func (h *AdminHandler) DeleteMenu(c *gin.Context) {
 	}
 
 	err = h.DB.Transaction(func(tx *gorm.DB) error {
-		// 関連する計画 (plans) の削除
+		// Delete the related plans
 		if err := tx.Where("menu_id = ?", id).Delete(&models.Plan{}).Error; err != nil {
 			return err
 		}
-		// 関連する進捗 (progresses) の削除
+		// Delete the related progresses
 		if err := tx.Where("menu_id = ?", id).Delete(&models.Progress{}).Error; err != nil {
 			return err
 		}
-		// メニュー自体の削除
+		// Delete the menu itself
 		if err := tx.Delete(&models.Menu{}, id).Error; err != nil {
 			return err
 		}
@@ -188,7 +188,7 @@ func (h *AdminHandler) DeleteMenu(c *gin.Context) {
 		return
 	}
 
-	// menu_config.json の書き出し
+	// Write out menu_config.json
 	if err := h.rewriteMenuConfigJSON(); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to sync JSON: " + err.Error()})
 		return
@@ -197,7 +197,7 @@ func (h *AdminHandler) DeleteMenu(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"status": "success"})
 }
 
-// rewriteMenuConfigJSON はDBの最新メニューデータを internal/database/menu_config.json に書き出します
+// rewriteMenuConfigJSON writes the latest menu data of the DB to internal/database/menu_config.json
 func (h *AdminHandler) rewriteMenuConfigJSON() error {
 	var menus []models.Menu
 	if err := h.DB.Order("id asc").Find(&menus).Error; err != nil {

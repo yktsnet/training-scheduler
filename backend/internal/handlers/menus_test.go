@@ -65,17 +65,17 @@ func TestSaveSelection_CreatesNewPlans(t *testing.T) {
 	if plan.ID == 0 {
 		t.Fatal("plan was not created")
 	}
-	// ヘッダー行確認
+	// Check the header line
 	if !strings.HasPrefix(plan.Content, "【Go基礎 研修計画（計3日間）】") {
 		t.Errorf("unexpected header: %q", plan.Content)
 	}
-	// 日付テンプレート確認
+	// Check the date template
 	if !strings.Contains(plan.Content, "1日目：") || !strings.Contains(plan.Content, "3日目：") {
 		t.Errorf("missing day templates: %q", plan.Content)
 	}
 }
 
-// SaveSelection は既存プランのヘッダー1行目だけを更新し、ボディ内容を保持する
+// SaveSelection updates only the first header line of an existing plan and keeps the body
 // Guarantee: For an existing plan whose content begins with 【…】, POST /api/menus/select replaces that header with one that has the current menu name and number of days.
 // Guarantee: POST /api/menus/select does not change the second and later lines of an existing plan.
 func TestSaveSelection_UpdatesHeaderOnly(t *testing.T) {
@@ -83,11 +83,11 @@ func TestSaveSelection_UpdatesHeaderOnly(t *testing.T) {
 	user := createTestUser(t, db, "🦉")
 	menu := createTestMenu(t, db, "旧メニュー名", 3)
 
-	// ユーザーが書き込んだ内容を持つ既存プラン
+	// An existing plan with content written by the user
 	existingContent := "【旧メニュー名 研修計画（計3日間）】\n1日目：実装完了\n2日目：レビュー中\n3日目："
 	db.Create(&models.Plan{UserID: user.ID, MenuID: menu.ID, Content: existingContent})
 
-	// メニュー名・日数を変更
+	// Change the menu name and the number of days
 	db.Model(&menu).Updates(models.Menu{Name: "新メニュー名", Days: 4})
 
 	h := &MenusHandler{DB: db}
@@ -116,7 +116,7 @@ func TestSaveSelection_UpdatesHeaderOnly(t *testing.T) {
 	}
 }
 
-// 選択解除されたメニューのプランは削除される
+// Plans of deselected menus are deleted
 // Guarantee: POST /api/menus/select deletes the plans of menus that were not selected.
 func TestSaveSelection_DeletesDeselectedPlans(t *testing.T) {
 	db := setupTestDB(t)
@@ -131,7 +131,7 @@ func TestSaveSelection_DeletesDeselectedPlans(t *testing.T) {
 	router := gin.New()
 	router.POST("/api/menus/select", h.SaveSelection)
 
-	// menu1 だけ選択 → menu2 は削除される
+	// Select only menu1 -> menu2 is deleted
 	body := fmt.Sprintf(`{"menu_ids": [%d]}`, menu1.ID)
 	w := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodPost, "/api/menus/select", bytes.NewBufferString(body))

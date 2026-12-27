@@ -18,7 +18,7 @@ func TestGetOverview_FallsBackToMenuDays(t *testing.T) {
 	user := createTestUser(t, db, "🦁")
 	menu := createTestMenu(t, db, "Vue入門", 7)
 	db.Create(&models.Plan{UserID: user.ID, MenuID: menu.ID, Content: "計画"})
-	// Progress を作らない → TargetDays は Menu.Days に fallback する
+	// No Progress is created -> TargetDays falls back to Menu.Days
 
 	h := &OverviewHandler{DB: db}
 	router := gin.New()
@@ -100,7 +100,7 @@ func TestUpdateOverview_UpsertsProgress(t *testing.T) {
 	}
 
 	send(1.0)
-	send(3.0) // 同一 user+menu は upsert され重複しない
+	send(3.0) // the same user+menu is upserted and not duplicated
 
 	var rows []models.Progress
 	db.Where("user_id = ? AND menu_id = ?", user.ID, menu.ID).Find(&rows)

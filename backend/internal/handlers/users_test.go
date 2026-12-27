@@ -74,7 +74,7 @@ func TestCreateUser_DuplicateEmoji(t *testing.T) {
 
 	body := `{"emoji": "🐰", "initial": "BB"}`
 
-	// 1回目: 成功
+	// 1st time: success
 	w := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodPost, "/api/users", bytes.NewBufferString(body))
 	req.Header.Set("Content-Type", "application/json")
@@ -83,7 +83,7 @@ func TestCreateUser_DuplicateEmoji(t *testing.T) {
 		t.Fatalf("first create failed: %s", w.Body.String())
 	}
 
-	// 2回目: 重複エラー
+	// 2nd time: duplicate error
 	w = httptest.NewRecorder()
 	req = httptest.NewRequest(http.MethodPost, "/api/users", bytes.NewBufferString(body))
 	req.Header.Set("Content-Type", "application/json")
