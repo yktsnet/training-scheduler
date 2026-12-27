@@ -1,38 +1,38 @@
-[🇯🇵 日本語](README.md) | [🇬🇧 English](README.en.md)
+[🇬🇧 English](README.md) | [🇯🇵 日本語](README.ja.md)
 
 # Training Scheduler
 
 [![CI](https://github.com/yktsnet/training-scheduler/actions/workflows/ci.yml/badge.svg)](https://github.com/yktsnet/training-scheduler/actions/workflows/ci.yml)
 
-新入社員の自律性を促すことを目的とした研修支援ツールです。「システムによる自動管理」と「手書き感覚のアナログ操作」を融合させ、ガチガチの進捗管理ではなく、新人の「主観的な手応え」をベースにメンターが静かに見守るためのアプリケーションです。
+A training support tool designed to foster the autonomy of new employees. By blending "automated system management" with "analog handwriting-like operations," this application is not a rigid progress tracker but a tool for mentors to quietly watch over new hires based on their **subjective sense of progress**.
 
 ## Screenshots
 
-`docker compose up --build` で同じ画面をローカルに再現できる（同梱のダミーデータを表示している）。
+`docker compose up --build` reproduces the same screens locally, showing the bundled dummy data.
 
-| ログイン | カリキュラム選択 |
+| Login | Curriculum selection |
 |---|---|
-| ![ログイン画面](src/animals.png) | ![カリキュラム選択画面](src/menu.png) |
-| 絵文字のアニマルを選ぶだけで本人を識別する。パスワードもアカウント登録もなく、席で隣に座ったまま始められる | 研修メニューを一覧し、概要・想定日数・前提知識・習得スキルを見てから選ぶ。選んだ順序がそのままロードマップになる |
+| ![Login screen](src/animals.png) | ![Curriculum selection screen](src/menu.png) |
+| Pick an animal emoji and that is the whole login. No password, no sign-up — a mentor sitting next to you can start it for you | Training menus listed with overview, estimated days, prerequisites, and skills gained. The order you pick them in becomes the roadmap |
 
-| 研修計画 | ダッシュボード |
+| Training plan | Dashboard |
 |---|---|
-| ![研修計画画面](src/plan.png) | ![ダッシュボード画面](src/overview.png) |
-| メニューごとに日数分の行が並ぶ。カードをクリックして書き、外をクリックして保存する。何日目に何をやるかは本人が埋める。日報も同じ操作で1日1枚ずつ残す | 進捗を日数と「手応え」の2軸で並べる。遅れているかどうかを他人が判定するのではなく、本人が苦戦〜爆速の間で置いたスライダーとメモをメンターが眺める |
+| ![Training plan screen](src/plan.png) | ![Dashboard screen](src/overview.png) |
+| One row per day for each menu item. Click a card to write, click outside to save. What happens on which day is filled in by the trainee; the daily log works the same way, one card per date | Progress on two axes: elapsed days and the trainee's own sense of it. Nobody else rules on whether they are behind — the mentor just watches the slider they placed between "struggling" and "flying" and the note beside it |
 
 ---
 
 ## Quick Start
 
-### Docker（推奨）
+### Docker (Recommended)
 
 ```bash
 docker compose up --build
 ```
 
-http://localhost:5000 でアクセスできます。SQLite データは named volume `db-data` に永続化されます。
+Access at http://localhost:5000. SQLite data is persisted in the `db-data` named volume.
 
-### ネイティブビルド
+### Native Build
 
 **Prerequisites**: [Go 1.25+](https://go.dev/), [Node.js 20+](https://nodejs.org/)
 
@@ -41,38 +41,38 @@ make build
 DEMO_MODE=true ADMIN_PASSWORD=admin123 ./backend/training-app
 ```
 
-- アプリ起動URL: http://localhost:5000
-  - ※起動ポートは環境変数 `PORT` を指定することで変更可能です（例: `PORT=8080 ./backend/training-app`）。
-- 管理者ログイン用の初期パスワード: `admin123`
+- App URL: http://localhost:5000
+  - The port can be changed via the `PORT` environment variable (e.g., `PORT=8080 ./backend/training-app`).
+- Initial password for admin login: `admin123`
 
 ---
 
 ## Overview
 
-本ツールは、チーム内の信頼関係を前提とした小規模チーム向けの研修プランナーです。一般的なガントチャート型の厳格な進捗管理ツールとは異なり、新人の主体的な内省と、メンターのゆるやかな見守りをサポートすることに特化しています。
+This tool is a training planner for small teams built on mutual trust. Unlike typical Gantt chart-style strict progress management tools, it specializes in supporting new hires' proactive self-reflection and mentors' relaxed oversight.
 
-- **主体的プランニング**: システムは枠組みだけを提示し、具体的な計画は新人が自身の言葉で記述します。
-- **内省の可視化**: 機械的な進捗率（％）の計算ではなく、本人の「主観的なズレ（手応え）」をマネージャと共有します。
-- **非干渉の監視**: マネージャは新人の自律を妨げず、ダッシュボードから状況を静かに見守り、必要な時だけサポートに入ります。
-- **ゆるやかな識別（アニマル・ログイン）**: パスワード等による厳格な認証ではなく、動物の絵文字を選ぶだけのシンプルなログインを採用。チーム内の信頼関係を前提とした、遊び心のあるアカウント管理です。同一アニマルの重複利用時に混同しないよう、登録時に任意のイニシャル（例: "YT"）を設定して識別可能です。
+- **Proactive Planning**: The system provides only the framework; new hires write their specific plans in their own words.
+- **Visualization of Reflection**: Instead of mechanical progress percentages, shares the individual's "subjective sense of drift" with the manager.
+- **Non-intrusive Monitoring**: Managers don't interfere with new hires' autonomy, quietly watching from the dashboard and stepping in only when needed.
+- **Loose Identification (Animal Login)**: Instead of strict password authentication, uses a simple login where you just select an animal emoji. A playful account management system premised on team trust. To avoid confusion when the same animal is used by multiple people, an optional initial (e.g., "YT") can be set at registration.
 
-### Demo Mode (デモモード)
+### Demo Mode
 
-本アプリにはデモ用の「デモモード」が備わっています（デフォルト有効）。
-- **データ自動リセット**: デモ公開時の改ざんを防ぐため、30分ごとにDBを初期ダミーデータ（🐶 ユーザー、計画、日報、進捗）へ自動復元します。
-- **自動ログイン**: 初回アクセス時のアニマル選択をバイパスし、即座にダミー（🐶）として機能を体験できます。
-- **環境設定による無効化**:
-  実運用時は環境変数 `DEMO_MODE=false` および管理者ログイン用のパスワード `ADMIN_PASSWORD` を指定して起動します。
+The app includes a "Demo Mode" for demonstration purposes (enabled by default).
+- **Auto Data Reset**: To prevent tampering during public demos, the DB is automatically restored to initial dummy data (🐶 user, plans, reports, progress) every 30 minutes.
+- **Auto Login**: Bypasses the animal selection on first access, instantly experiencing features as the dummy (🐶).
+- **Disabling via Environment Variables**:
+  For production use, start with `DEMO_MODE=false` and specify the admin login password `ADMIN_PASSWORD`.
   ```bash
   DEMO_MODE=false ADMIN_PASSWORD=your_secure_password ./backend/training-app
   ```
 
-### Admin & Mentor Operations (管理者・メンター機能)
+### Admin & Mentor Operations
 
-- **研修メニューの編集**:
-  - 管理者パネル（パスワード認証）から、研修メニューの追加・編集・削除が行えます（変更は `menu_config.json` に自動同期されます）。
-- **進捗の確認（見守り）**:
-  - ダッシュボード（Overview）から、受講生全員の研修開始日、進捗状況（手応え）、ステータスメモ、過去の日報を一覧で閲覧できます。
+- **Editing Training Menus**:
+  - Add, edit, and delete training menus from the admin panel (password-authenticated). Changes are automatically synced to `menu_config.json`.
+- **Checking Progress (Oversight)**:
+  - View all trainees' training start dates, progress status (sense of progress), status notes, and past reports in a list from the Dashboard (Overview).
 
 ---
 
@@ -80,29 +80,29 @@ DEMO_MODE=true ADMIN_PASSWORD=admin123 ./backend/training-app
 
 ### User (Animal Login)
 
-- **役割**: アプリを利用する個人（新人・メンター）の識別。
-- **項目**: `emoji` (🦁や🐰などのユニークな絵文字)、イニシャル（英大文字1〜3文字）。
+- **Role**: Identification of individuals (new hires, mentors) using the app.
+- **Fields**: `emoji` (unique emoji like 🦁 or 🐰), initials (1–3 uppercase English letters).
 
 ### Menu (Curriculum)
 
-- **役割**: 研修カリキュラムのマスターデータ（全ユーザー共通）。
-- **項目**: 名称、目安日数、概要、参考URL。
-- ※ `internal/database/menu_config.json` をマスターとして起動時に自動同期します。
+- **Role**: Master data for the training curriculum (common to all users).
+- **Fields**: Name, estimated days, overview, reference URL.
+- ※ `internal/database/menu_config.json` serves as the master, automatically synced on startup.
 
 ### Plan (Training Plan)
 
-- **役割**: 各メニューに対する具体的な学習計画。
-- **項目**: `content` (自由記述のテキスト)、`user_id`。
+- **Role**: Specific learning plans for each menu item.
+- **Fields**: `content` (free-form text), `user_id`.
 
 ### Report (Daily Log)
 
-- **役割**: 日付単位の事実と内省の記録。
-- **項目**: `date` (YYYY-MM-DD)、`content` (日報内容)、`user_id`。
+- **Role**: Daily records of facts and reflections.
+- **Fields**: `date` (YYYY-MM-DD), `content` (report content), `user_id`.
 
 ### Progress (Status & Condition)
 
-- **役割**: ダッシュボード表示用のメタ情報。
-- **項目**: 開始日、目標日数、`offset_days` (主観ズレ値 1〜5)、ステータスメモ。
+- **Role**: Meta information for dashboard display.
+- **Fields**: Start date, target days, `offset_days` (subjective drift value 1–5), status notes.
 
 ---
 
@@ -110,27 +110,27 @@ DEMO_MODE=true ADMIN_PASSWORD=admin123 ./backend/training-app
 
 ```mermaid
 graph TD
-    %% 1. 関係者を最上部にまとめて配置 (肩書きなしのグループ枠)
+    %% 1. Stakeholders at the top
     subgraph Roles [" "]
-        Admin["管理者"]
-        Newcomer["新人 (アニマルログイン)"]
-        Mentor["メンター (見守り手)"]
+        Admin["Admin"]
+        Newcomer["New Hire (Animal Login)"]
+        Mentor["Mentor (Observer)"]
     end
 
-    %% 2. 下部のデータライフサイクル (左から右への直感的な流れ)
-    Menu["研修メニュー <br>(共通カリキュラム)"] --> Plan["① 個人の計画 <br>(自由記述の目標)"]
-    Plan -->|日々の実行と振り返り| Report["② 日報 <br>(事実と内省の記録)"]
-    Report -->|主観による自己評価| Progress["③ 手応え・ズレ <br>(1〜5 の自己評価)"]
-    Progress -->|進捗の自動集約| Dashboard["④ 全体ダッシュボード <br>(Overview)"]
+    %% 2. Data lifecycle at the bottom (intuitive left-to-right flow)
+    Menu["Training Menu <br>(Common Curriculum)"] --> Plan["① Individual Plan <br>(Free-form Goals)"]
+    Plan -->|Daily execution and reflection| Report["② Daily Report <br>(Facts and Reflections)"]
+    Report -->|Subjective self-assessment| Progress["③ Sense of Progress / Drift <br>(Self-assessment 1–5)"]
+    Progress -->|Auto-aggregation of progress| Dashboard["④ Overall Dashboard <br>(Overview)"]
 
-    %% 3. 関係者からデータフローへのアプローチ (上から下への矢印)
-    Admin -->|カリキュラムの登録/編集| Menu
+    %% 3. Stakeholder approaches to data flow (top-to-bottom arrows)
+    Admin -->|Register/edit curriculum| Menu
     
-    Newcomer -->|研修項目を選択して計画化| Plan
-    Newcomer -->|日々の出来事を記入| Report
-    Newcomer -->|手応えを評価| Progress
+    Newcomer -->|Select training items and plan| Plan
+    Newcomer -->|Record daily events| Report
+    Newcomer -->|Evaluate sense of progress| Progress
     
-    Mentor -->|ダッシュボードで状況を俯瞰| Dashboard
+    Mentor -->|Get overview from dashboard| Dashboard
 ```
 
 ---
@@ -139,70 +139,70 @@ graph TD
 
 | Layer | Technology | Reason |
 |---|---|---|
-| **Frontend** | Vue 3, Vite, Vue Router | リアクティブなUI構築と、シングルページアプリケーション（SPA）のルーティングをシンプルに統合するため。 |
-| **Backend** | Go (Gin), GORM | 高パフォーマンスかつ静的なGoの型安全性を活かし、Web APIを軽量かつ高速に提供するため。 |
-| **Database** | SQLite (Pure Go driver) | 外部データベースサーバーの設定や運用管理コストをゼロにし、単一ファイルのみで動作を完結させるため。 |
-| **Embedding** | go:embed | フロントエンドのビルド資産（HTML/JS/CSS）をGoのバイナリ自体に埋め込み、単一バイナリだけで配布・起動できるようにするため。 |
-| **Container** | Docker, Docker Compose | マルチステージビルドで軽量な本番イメージを生成し、`docker compose up` だけで起動できるようにするため。 |
+| **Frontend** | Vue 3, Vite, Vue Router | For simple integration of reactive UI building and single-page application (SPA) routing. |
+| **Backend** | Go (Gin), GORM | To leverage Go's high performance and static type safety, providing Web APIs lightly and quickly. |
+| **Database** | SQLite (Pure Go driver) | To eliminate external database server setup and operational costs, completing all operations with a single file. |
+| **Embedding** | go:embed | To embed frontend build assets (HTML/JS/CSS) directly into the Go binary, enabling distribution and launch with just a single binary. |
+| **Container** | Docker, Docker Compose | Multi-stage build produces a lightweight production image, launchable with just `docker compose up`. |
 
 ---
 
 ## Design Decisions
 
-- **アニマルログイン（ゆるやかな識別）**: 
-  パスワードによる厳格な認証をあえて排し、動物の絵文字を選ぶだけのカジュアルなアカウント管理を採用しています。これはチーム内の信頼関係を前提に、誰がどの作業をしているかを気楽に共有するための設計です。
-- **SQLite + JSONのハイブリッド同期**:
-  管理画面からの編集はSQLiteへ直接書き込まれますが、開発環境やデプロイ時の整合性を担保するため、同時に `menu_config.json` にも書き出されます。これにより、メニュー設定がGit管理可能になります。
-- **デモモードでの動的日付 Seeder**:
-  デモ起動時に日付を `現在日時 - 3日` などと相対計算し、日報や進捗が常に「直近数日間」のものとしてリアルに再現されるように設計しています。
+- **Animal Login (Loose Identification)**:  
+  Deliberately avoiding strict password authentication, casual account management is adopted where you simply select an animal emoji. This is designed to lightly share who is working on what, premised on team trust.
+- **SQLite + JSON Hybrid Sync**:  
+  Edits from the admin screen are written directly to SQLite, but simultaneously written out to `menu_config.json` to ensure consistency in development environments and at deployment. This makes menu settings Git-manageable.
+- **Dynamic Date Seeder in Demo Mode**:  
+  On demo startup, dates are calculated relative to current time (e.g., "current datetime - 3 days"), designed so that reports and progress always appear as if they are from "the last few days" in a realistic way.
 
 ---
 
 ## Scope
 
 ### In Scope
-- 各自のアニマル（絵文字）とイニシャル（例: "YT"）による簡易ログイン
-- 研修カリキュラムに応じた学習計画（Plan）の作成と自己編集
-- 1日単位のシンプルな日報（Daily Log）入力
-- 新人の主観的なズレ（手応え 1〜5）とメモを共有するダッシュボード（Overview）
-- 管理者画面からの研修メニューのCRUD操作およびJSONファイルの自動保存
+- Simple login via individual animal (emoji) and initials (e.g., "YT")
+- Creation and self-editing of learning plans (Plan) according to the training curriculum
+- Simple daily report (Daily Log) input on a per-day basis
+- Dashboard (Overview) sharing new hires' subjective drift (sense of progress 1–5) and notes
+- CRUD operations on training menus from the admin screen and automatic JSON file saving
 
 ### Out of Scope
-- パスワードを用いた一般ユーザー認証（アニマルログインのみ）
-- メンターや管理者による一般ユーザーデータの直接編集（読み取りのみ可）
+- General user authentication with passwords (animal login only)
+- Direct editing of general user data by mentors or admins (read-only)
 
-API が約束する振る舞いとそれを守るテストは [Guarantees](docs/guarantees.md)（英語）にまとめている。この一覧は、テストの直前の `Guarantee:` コメントから書き出している。
+The API behaviors this project guarantees, and the tests that enforce them, are listed in [Guarantees](docs/guarantees.md). The list is generated from the `Guarantee:` comments placed right before the tests.
 
 ---
 
 ## Deploy
 
-自前のサーバーへ配信する場合は `.github/workflows/deploy.yml` を使う。Linux amd64 の単一バイナリをビルドし、Tailscale 経由で SSH して差し替え、systemd サービスを再起動する。フロントエンドは Go バイナリに埋め込まれているため、置くファイルはこの1つだけでよい。
+To deploy to your own server, use `.github/workflows/deploy.yml`. It builds a single Linux amd64 binary, SSHes over Tailscale to swap it in, and restarts the systemd service. The frontend is embedded in the Go binary, so that one file is all there is to place.
 
-Actions タブから手動で実行する。必要な secrets は次のとおり。
+Run it manually from the Actions tab. The required secrets are:
 
-| Secret | 用途 |
+| Secret | Purpose |
 |---|---|
-| `TS_OAUTH_CLIENT_ID` / `TS_OAUTH_SECRET` | 配信先が属する tailnet への接続（`tag:ci`） |
-| `DEPLOY_HOST` / `DEPLOY_USER` / `SSH_PRIVATE_KEY` | 配信先ホストへの SSH |
+| `TS_OAUTH_CLIENT_ID` / `TS_OAUTH_SECRET` | Joining the tailnet the target host is on (`tag:ci`) |
+| `DEPLOY_HOST` / `DEPLOY_USER` / `SSH_PRIVATE_KEY` | SSH into the target host |
 
-配置先・サービス名は workflow 冒頭の `env` で変える。配信先には `sudo systemctl restart` を許可した systemd ユニットを用意しておく。
+Destination path and service name are set in the `env` block at the top of the workflow. The target host needs a systemd unit that the deploy user may `sudo systemctl restart`.
 
 ---
 
 ## Development
 
 ### Local Run
-開発用にフロントエンドとバックエンドをそれぞれホットリロード有効で起動します。
+Start frontend and backend separately with hot reload enabled for development.
 
 ```bash
-# 初回のみ: go:embed 用のスタブ作成
+# First time only: create go:embed stub
 make dev-dist
 
-# ターミナル1: バックエンド (port 5000)
+# Terminal 1: Backend (port 5000)
 make dev-back
 
-# ターミナル2: フロントエンド (port 5173, HMR有効)
+# Terminal 2: Frontend (port 5173, HMR enabled)
 make dev-front
 ```
 
@@ -212,8 +212,8 @@ make dev-front
 make test
 ```
 
-外部依存なし（in-memory SQLite）。Go の標準ライブラリのみで動作します。
+No external dependencies (in-memory SQLite). Runs with Go's standard library only.
 
 ## How this was built
 
-設計（対話型 AI）・実装（自律型 AI）・検証（人間のマージ）を分離した Issue 駆動で開発している。実装は Issue ファイルを起点に AI エージェントが行い、危険な操作は運用ルールではなく設定で遮断する。進め方は [sdlc-kit](https://github.com/yktsnet/sdlc-kit) に、危険な操作を止めるフックと設定は [dotfiles-public](https://github.com/yktsnet/dotfiles-public) に、過程は本リポジトリの Issue と PR に残している。
+Development follows an issue-driven workflow that separates design (interactive AI), implementation (autonomous AI), and verification (human merge). An AI agent implements each change starting from an issue file, and dangerous operations are blocked by configuration rather than by convention. The workflow lives in [sdlc-kit](https://github.com/yktsnet/sdlc-kit), and the hooks and settings that stop dangerous operations in [dotfiles-public](https://github.com/yktsnet/dotfiles-public); the process itself is visible in this repository's issues and PRs.
