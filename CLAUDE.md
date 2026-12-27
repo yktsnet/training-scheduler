@@ -7,10 +7,10 @@
 - Test: `make test` (in-memory SQLite, no external dependencies)
 - Development: `make dev-dist` (stub, first time only) → `make dev-back` (:5000) / `make dev-front` (:5173 HMR)
 
-## Architecture essentials
+## Architecture
 
 - A single Go binary. The frontend build assets are bundled with `go:embed` (`backend/dist`).
-- The original of the training menus is `backend/internal/database/menu_config.json`. It is synced to the DB at startup, and edits in the admin screen are written back to this JSON. The DB file is generated.
+- The source of truth for the training menus is `backend/internal/database/menu_config.json`. It is synced to the DB at startup, and edits in the admin screen are written back to this JSON. The DB file is generated.
 - The DB is SQLite (pure Go driver).
 
 ## Conventions
@@ -18,18 +18,18 @@
 ### Go (backend)
 
 - Model fields are PascalCase on the Go side and snake_case in JSON tags (e.g. `OffsetDays float64 json:"offset_days"`). Declare GORM constraints with tags.
-- For non-obvious constraints such as compound uniqueness, write the intent in a comment right above the field (e.g. `uniqueIndex:idx_report_user_date` of Report).
+- For non-obvious constraints such as compound uniqueness, write the intent in a comment right above the field (e.g. Report's `uniqueIndex:idx_report_user_date`).
 - Tests are `*_test.go` in the same package. Put shared setup in `testutil_test.go` and use in-memory SQLite (no external dependencies).
 
 ### Vue (frontend)
 
 - Screens are `src/views/{Name}View.vue`; reusable parts go in `src/components/` in PascalCase.
-- Routing is gathered in `src/router/index.js`.
-- Receive the snake_case of API responses as is (matching the JSON tags of the backend).
+- All routing is in `src/router/index.js`.
+- Use the snake_case keys of API responses as they are (they match the backend's JSON tags).
 
 ## Guarantees
 
-The promises of the HTTP endpoints that `backend/` exposes under `/api` (behavior observable from outside as status codes, response contents, and results left in the DB) are written as `// Guarantee: <one English sentence>` right before the test that holds them. The screens and appearance of the frontend, operations checked by hand, the build check of the frontend, the internal implementation of handlers such as how the admin token is made, and the serving of static files are not guarantees.
+Each promise made by the HTTP endpoints that `backend/` exposes under `/api` (behavior observable from outside as status codes, response contents, and results left in the DB) is written as `// Guarantee: <one English sentence>` right before the test that holds it. The frontend's screens and appearance, operations checked by hand, the frontend build check, handler internals such as how the admin token is generated, and static file serving are not guarantees.
 
 - Before adding, changing or removing a guarantee, put the English sentence and its Japanese translation in the issue's 保証 section and get the user's approval
 - After editing the comments, regenerate `docs/guarantees.md` with `python3 .claude/scripts/guarantees.py list --write`. Do not edit it by hand
@@ -38,4 +38,4 @@ The promises of the HTTP endpoints that `backend/` exposes under `/api` (behavio
 ## 検証手段
 
 - backend: `make test`
-- frontend: `cd frontend && npm ci && npm run build` (a successful build = a static check of types/references)
+- frontend: `cd frontend && npm ci && npm run build` (a successful build statically checks types and references)

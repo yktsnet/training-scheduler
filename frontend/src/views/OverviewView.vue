@@ -233,7 +233,7 @@ onMounted(fetchOverviews);
 .bar-container { height: 6px; background: #f1f5f9; border-radius: 10px; overflow: hidden; }
 .bar-fill { height: 100%; background: #4f46e5; transition: width 0.6s ease; }
 
-/* Setting items */
+/* Settings */
 .settings-area { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1rem; }
 .input-group label { font-size: 0.7rem; font-weight: 700; color: #94a3b8; margin-bottom: 0.4rem; display: block; }
 .input-group input {

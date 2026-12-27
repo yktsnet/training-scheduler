@@ -10,7 +10,7 @@
       </div>
     </div>
 
-    <!-- Card of the form for adding a new menu -->
+    <!-- New-menu form card -->
     <div class="form-card custom-card">
       <div class="card-header">
         <div class="header-left">
@@ -71,7 +71,7 @@
       </form>
     </div>
 
-    <!-- List of menus -->
+    <!-- Menu list -->
     <div class="menu-list-section">
       <h3 class="section-title">登録済みの研修メニュー一覧 ({{ menus.length }})</h3>
       

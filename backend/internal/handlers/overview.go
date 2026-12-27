@@ -120,7 +120,7 @@ func (h *OverviewHandler) UpdateOverview(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"status": "success"})
 }
 
-// parseUserID converts the string of the X-User-Id header to uint.
+// parseUserID parses the X-User-Id header value into a uint.
 // Returns (0, false) for an invalid value.
 func parseUserID(idStr string) (uint, bool) {
 	id, err := strconv.ParseUint(idStr, 10, 64)

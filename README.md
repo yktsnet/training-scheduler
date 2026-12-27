@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/yktsnet/training-scheduler/actions/workflows/ci.yml/badge.svg)](https://github.com/yktsnet/training-scheduler/actions/workflows/ci.yml)
 
-A training support tool designed to foster the autonomy of new employees. By blending "automated system management" with "analog handwriting-like operations," this application is not a rigid progress tracker but a tool for mentors to quietly watch over new hires based on their **subjective sense of progress**.
+A training support tool that encourages new employees to work autonomously. It combines automated management by the system with hands-on input that feels like handwriting. Rather than tracking progress rigidly, it lets mentors quietly watch over new hires based on each one's **subjective sense of progress**.
 
 ## Screenshots
 
@@ -13,12 +13,12 @@ A training support tool designed to foster the autonomy of new employees. By ble
 | Login | Curriculum selection |
 |---|---|
 | ![Login screen](src/animals.png) | ![Curriculum selection screen](src/menu.png) |
-| Pick an animal emoji and that is the whole login. No password, no sign-up — a mentor sitting next to you can start it for you | Training menus listed with overview, estimated days, prerequisites, and skills gained. The order you pick them in becomes the roadmap |
+| Picking an animal emoji is all it takes to identify you. No password or account sign-up, so you can get started while sitting side by side | Choose from a list of training menus after reading each one's overview, estimated days, prerequisites, and skills gained. The order you pick them in becomes the roadmap |
 
 | Training plan | Dashboard |
 |---|---|
 | ![Training plan screen](src/plan.png) | ![Dashboard screen](src/overview.png) |
-| One row per day for each menu item. Click a card to write, click outside to save. What happens on which day is filled in by the trainee; the daily log works the same way, one card per date | Progress on two axes: elapsed days and the trainee's own sense of it. Nobody else rules on whether they are behind — the mentor just watches the slider they placed between "struggling" and "flying" and the note beside it |
+| Each menu item gets one row per day. Click a card to write, and click outside it to save. The trainee fills in what to do on each day. Daily reports work the same way, one card per day | Progress on two axes: days and the trainee's own sense of it. Nobody else judges whether the trainee is behind. The mentor looks at the note and at the slider the trainee set between "struggling" and "flying" |
 
 ---
 
@@ -30,7 +30,7 @@ A training support tool designed to foster the autonomy of new employees. By ble
 docker compose up --build
 ```
 
-Access at http://localhost:5000. SQLite data is persisted in the `db-data` named volume.
+Open http://localhost:5000. SQLite data persists in the `db-data` named volume.
 
 ### Native Build
 
@@ -42,25 +42,25 @@ DEMO_MODE=true ADMIN_PASSWORD=admin123 ./backend/training-app
 ```
 
 - App URL: http://localhost:5000
-  - The port can be changed via the `PORT` environment variable (e.g., `PORT=8080 ./backend/training-app`).
+  - To change the port, set the `PORT` environment variable (e.g., `PORT=8080 ./backend/training-app`).
 - Initial password for admin login: `admin123`
 
 ---
 
 ## Overview
 
-This tool is a training planner for small teams built on mutual trust. Unlike typical Gantt chart-style strict progress management tools, it specializes in supporting new hires' proactive self-reflection and mentors' relaxed oversight.
+This is a training planner for small teams whose members trust each other. Unlike strict Gantt-chart-style progress trackers, it focuses on supporting new hires' proactive self-reflection and mentors' light-touch oversight.
 
 - **Proactive Planning**: The system provides only the framework; new hires write their specific plans in their own words.
-- **Visualization of Reflection**: Instead of mechanical progress percentages, shares the individual's "subjective sense of drift" with the manager.
-- **Non-intrusive Monitoring**: Managers don't interfere with new hires' autonomy, quietly watching from the dashboard and stepping in only when needed.
-- **Loose Identification (Animal Login)**: Instead of strict password authentication, uses a simple login where you just select an animal emoji. A playful account management system premised on team trust. To avoid confusion when the same animal is used by multiple people, an optional initial (e.g., "YT") can be set at registration.
+- **Visible Reflection**: Instead of calculating a mechanical completion percentage, the tool shares each person's "subjective sense of drift" (how the work feels to them) with the manager.
+- **Non-intrusive Monitoring**: Managers don't get in the way of new hires' autonomy. They watch quietly from the dashboard and step in only when needed.
+- **Loose Identification (Animal Login)**: Instead of strict password authentication, you log in just by picking an animal emoji. This playful approach to accounts assumes that team members trust each other. To avoid confusion when multiple people use the same animal, you can set an optional initial (e.g., "YT") at registration.
 
 ### Demo Mode
 
-The app includes a "Demo Mode" for demonstration purposes (enabled by default).
-- **Auto Data Reset**: To prevent tampering during public demos, the DB is automatically restored to initial dummy data (🐶 user, plans, reports, progress) every 30 minutes.
-- **Auto Login**: Bypasses the animal selection on first access, instantly experiencing features as the dummy (🐶).
+The app has a "Demo Mode" for demonstrations (enabled by default).
+- **Auto Data Reset**: To guard against tampering in public demos, the DB is automatically restored to the initial dummy data (🐶 user, plans, reports, progress) every 30 minutes.
+- **Auto Login**: The first visit skips animal selection, so you can try the features right away as the dummy user (🐶).
 - **Disabling via Environment Variables**:
   For production use, start with `DEMO_MODE=false` and specify the admin login password `ADMIN_PASSWORD`.
   ```bash
@@ -72,7 +72,7 @@ The app includes a "Demo Mode" for demonstration purposes (enabled by default).
 - **Editing Training Menus**:
   - Add, edit, and delete training menus from the admin panel (password-authenticated). Changes are automatically synced to `menu_config.json`.
 - **Checking Progress (Oversight)**:
-  - View all trainees' training start dates, progress status (sense of progress), status notes, and past reports in a list from the Dashboard (Overview).
+  - The Dashboard (Overview) lists all trainees' training start dates, progress status (sense of progress), status notes, and past reports.
 
 ---
 
@@ -80,18 +80,18 @@ The app includes a "Demo Mode" for demonstration purposes (enabled by default).
 
 ### User (Animal Login)
 
-- **Role**: Identification of individuals (new hires, mentors) using the app.
+- **Role**: Identifies each person using the app (new hires, mentors).
 - **Fields**: `emoji` (unique emoji like 🦁 or 🐰), initials (1–3 uppercase English letters).
 
 ### Menu (Curriculum)
 
-- **Role**: Master data for the training curriculum (common to all users).
+- **Role**: Master data for the training curriculum (shared by all users).
 - **Fields**: Name, estimated days, overview, reference URL.
-- ※ `internal/database/menu_config.json` serves as the master, automatically synced on startup.
+- `internal/database/menu_config.json` is the source of truth and is synced automatically at startup.
 
 ### Plan (Training Plan)
 
-- **Role**: Specific learning plans for each menu item.
+- **Role**: A concrete learning plan for each menu item.
 - **Fields**: `content` (free-form text), `user_id`.
 
 ### Report (Daily Log)
@@ -101,7 +101,7 @@ The app includes a "Demo Mode" for demonstration purposes (enabled by default).
 
 ### Progress (Status & Condition)
 
-- **Role**: Meta information for dashboard display.
+- **Role**: Metadata shown on the dashboard.
 - **Fields**: Start date, target days, `offset_days` (subjective drift value 1–5), status notes.
 
 ---
@@ -117,13 +117,13 @@ graph TD
         Mentor["Mentor (Observer)"]
     end
 
-    %% 2. Data lifecycle at the bottom (intuitive left-to-right flow)
+    %% 2. Data lifecycle at the bottom (flows left to right)
     Menu["Training Menu <br>(Common Curriculum)"] --> Plan["① Individual Plan <br>(Free-form Goals)"]
     Plan -->|Daily execution and reflection| Report["② Daily Report <br>(Facts and Reflections)"]
     Report -->|Subjective self-assessment| Progress["③ Sense of Progress / Drift <br>(Self-assessment 1–5)"]
     Progress -->|Auto-aggregation of progress| Dashboard["④ Overall Dashboard <br>(Overview)"]
 
-    %% 3. Stakeholder approaches to data flow (top-to-bottom arrows)
+    %% 3. How stakeholders act on the data flow (top-to-bottom arrows)
     Admin -->|Register/edit curriculum| Menu
     
     Newcomer -->|Select training items and plan| Plan
@@ -139,22 +139,22 @@ graph TD
 
 | Layer | Technology | Reason |
 |---|---|---|
-| **Frontend** | Vue 3, Vite, Vue Router | For simple integration of reactive UI building and single-page application (SPA) routing. |
-| **Backend** | Go (Gin), GORM | To leverage Go's high performance and static type safety, providing Web APIs lightly and quickly. |
-| **Database** | SQLite (Pure Go driver) | To eliminate external database server setup and operational costs, completing all operations with a single file. |
-| **Embedding** | go:embed | To embed frontend build assets (HTML/JS/CSS) directly into the Go binary, enabling distribution and launch with just a single binary. |
-| **Container** | Docker, Docker Compose | Multi-stage build produces a lightweight production image, launchable with just `docker compose up`. |
+| **Frontend** | Vue 3, Vite, Vue Router | Combines reactive UI building and single-page application (SPA) routing in a simple way. |
+| **Backend** | Go (Gin), GORM | Go's performance and static type safety make for lightweight, fast web APIs. |
+| **Database** | SQLite (Pure Go driver) | No external database server to set up or run. Everything lives in a single file. |
+| **Embedding** | go:embed | Embeds the frontend build assets (HTML/JS/CSS) in the Go binary, so that one binary is enough to distribute and run the app. |
+| **Container** | Docker, Docker Compose | A multi-stage build produces a small production image, and `docker compose up` is all it takes to start. |
 
 ---
 
 ## Design Decisions
 
 - **Animal Login (Loose Identification)**:  
-  Deliberately avoiding strict password authentication, casual account management is adopted where you simply select an animal emoji. This is designed to lightly share who is working on what, premised on team trust.
+  The app deliberately skips strict password authentication: you just pick an animal emoji. Assuming trust within the team, this is a casual way to share who is working on what.
 - **SQLite + JSON Hybrid Sync**:  
-  Edits from the admin screen are written directly to SQLite, but simultaneously written out to `menu_config.json` to ensure consistency in development environments and at deployment. This makes menu settings Git-manageable.
+  Edits in the admin screen go straight to SQLite and are also written to `menu_config.json` to keep development environments and deployments consistent. It also lets you manage the menu settings with Git.
 - **Dynamic Date Seeder in Demo Mode**:  
-  On demo startup, dates are calculated relative to current time (e.g., "current datetime - 3 days"), designed so that reports and progress always appear as if they are from "the last few days" in a realistic way.
+  At demo startup, dates are computed relative to the current time (e.g., "now - 3 days"), so reports and progress always look realistically like they're from "the last few days."
 
 ---
 
@@ -162,14 +162,14 @@ graph TD
 
 ### In Scope
 - Simple login via individual animal (emoji) and initials (e.g., "YT")
-- Creation and self-editing of learning plans (Plan) according to the training curriculum
-- Simple daily report (Daily Log) input on a per-day basis
-- Dashboard (Overview) sharing new hires' subjective drift (sense of progress 1–5) and notes
-- CRUD operations on training menus from the admin screen and automatic JSON file saving
+- Writing and editing your own learning plans (Plan) based on the training curriculum
+- A simple daily report (Daily Log), one per day
+- A dashboard (Overview) that shares new hires' subjective drift (sense of progress 1–5) and notes
+- Creating, reading, updating, and deleting training menus from the admin screen, with automatic saving to a JSON file
 
 ### Out of Scope
-- General user authentication with passwords (animal login only)
-- Direct editing of general user data by mentors or admins (read-only)
+- Password authentication for regular users (animal login only)
+- Direct editing of regular users' data by mentors or admins (read-only)
 
 The API behaviors this project guarantees, and the tests that enforce them, are listed in [Guarantees](docs/guarantees.md). The list is generated from the `Guarantee:` comments placed right before the tests.
 
@@ -193,7 +193,7 @@ Destination path and service name are set in the `env` block at the top of the w
 ## Development
 
 ### Local Run
-Start frontend and backend separately with hot reload enabled for development.
+For development, start the frontend and backend separately, each with hot reload.
 
 ```bash
 # First time only: create go:embed stub

@@ -14,7 +14,7 @@ type UsersHandler struct {
 	DB *gorm.DB
 }
 
-// GET /api/users (get the list of animals)
+// GET /api/users (list animals)
 func (h *UsersHandler) GetUsers(c *gin.Context) {
 	var users []models.User
 	if err := h.DB.Find(&users).Error; err != nil {
@@ -42,7 +42,7 @@ func (h *UsersHandler) CreateUser(c *gin.Context) {
 		return
 	}
 
-	// Check whether it is already used
+	// Check whether the emoji is already taken
 	var existing models.User
 	if err := h.DB.Where("emoji = ?", req.Emoji).First(&existing).Error; err == nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Already taken"})
@@ -61,7 +61,7 @@ func (h *UsersHandler) CreateUser(c *gin.Context) {
 	c.JSON(http.StatusOK, newUser)
 }
 
-// DELETE /api/users/:id (delete the data of an animal)
+// DELETE /api/users/:id (delete an animal's data)
 func (h *UsersHandler) DeleteUser(c *gin.Context) {
 	id := c.Param("id")
 
@@ -76,7 +76,7 @@ func (h *UsersHandler) DeleteUser(c *gin.Context) {
 		if err := tx.Where("user_id = ?", id).Delete(&models.Progress{}).Error; err != nil {
 			return err
 		}
-		// Finally delete the user itself
+		// Finally, delete the user
 		if err := tx.Delete(&models.User{}, id).Error; err != nil {
 			return err
 		}

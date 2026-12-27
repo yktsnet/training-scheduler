@@ -25,6 +25,6 @@ dist/
 backend/training-app
 # Build artifacts (intermediate files for the frontend embed)
 backend/dist/
-# Database (real data is excluded)
+# Database (keep real data out of git)
 instance/database.db
 backend/instance/database.db

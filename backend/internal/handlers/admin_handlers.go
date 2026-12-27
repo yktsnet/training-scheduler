@@ -93,7 +93,7 @@ func (h *AdminHandler) CreateMenu(c *gin.Context) {
 		return
 	}
 
-	// Set the ID to zero so that it is numbered automatically as a new record
+	// Zero the ID so the new record gets an auto-assigned one
 	menu.ID = 0
 
 	if err := h.DB.Create(&menu).Error; err != nil {
@@ -197,7 +197,7 @@ func (h *AdminHandler) DeleteMenu(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"status": "success"})
 }
 
-// rewriteMenuConfigJSON writes the latest menu data of the DB to internal/database/menu_config.json
+// rewriteMenuConfigJSON writes the DB's current menus to internal/database/menu_config.json
 func (h *AdminHandler) rewriteMenuConfigJSON() error {
 	var menus []models.Menu
 	if err := h.DB.Order("id asc").Find(&menus).Error; err != nil {

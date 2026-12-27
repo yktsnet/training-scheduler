@@ -21,7 +21,7 @@ export const router = createRouter({
   routes,
 })
 
-// Navigation guard: restricts transitions while no roadmap has been generated
+// Navigation guard: blocks navigation until a roadmap has been generated
 router.beforeEach(async (to, from, next) => {
   // Admin routes do not go through the guard
   if (to.path.startsWith('/admin')) {
@@ -33,7 +33,7 @@ router.beforeEach(async (to, from, next) => {
     return next()
   }
 
-  // When trying to access a tab other than "1. Select Menu"
+  // Accessing a tab other than "1. Select Menu"
   if (to.path !== '/') {
     try {
       // Check with the backend whether there are plans

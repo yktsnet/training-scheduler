@@ -92,7 +92,7 @@ const fetchMenus = async () => {
     const res = await axios.get('/api/menus');
     menus.value = res.data;
     
-    // Initially check those that already have a plan
+    // Pre-check the menus that already have a plan
     const planRes = await axios.get('/api/plans');
     const existingMenuNames = planRes.data.map(p => p.menu_name);
     selectedIds.value = menus.value
@@ -172,7 +172,7 @@ onMounted(fetchMenus);
   gap: 1.5rem;
 }
 
-/* Style of the index number */
+/* Index number */
 .index-number {
   font-family: 'Inter', sans-serif;
   font-size: 1.2rem; font-weight: 900; color: #64748b;
@@ -222,7 +222,7 @@ onMounted(fetchMenus);
 .checkbox-container input:checked + .custom-check { background: #4f46e5; border-color: #4f46e5; }
 .checkbox-container input:checked + .custom-check::after { content: "✓"; color: white; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-weight: 900; }
 
-/* For the footer button */
+/* Footer button fix */
 .footer-container {
   position: fixed; bottom: 0; left: 0; right: 0; padding: 25px;
   background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px);
@@ -235,7 +235,7 @@ onMounted(fetchMenus);
 }
 .btn-generate:disabled { background: #cbd5e1; color: #94a3b8 !important; cursor: not-allowed; box-shadow: none; }
 
-/* Style of the guide alert shown when nothing is selected */
+/* Guide alert shown when nothing is selected */
 .selection-guide-alert {
   margin-top: 1rem;
   padding: 12px 20px;
@@ -268,7 +268,7 @@ onMounted(fetchMenus);
     border-radius: 12px;
   }
   
-  /* Smartphone layout of the card header */
+  /* Card header layout on phones */
   .card-header {
     display: flex;
     flex-direction: row;

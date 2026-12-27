@@ -39,7 +39,7 @@
       </main>
     </template>
 
-    <!-- Routes for general animal users -->
+    <!-- Routes for regular (animal) users -->
     <template v-else-if="activeAnimal && !showAnimalModal">
       <header class="main-header">
         <h1 class="brand">Training Scheduler 📅</h1>
@@ -160,7 +160,7 @@ const login = async (user) => {
 
 const createUser = async (emoji) => {
   const initialInput = prompt("あなたのイニシャルを入力してください（英大文字1〜3文字、例: YT）:");
-  if (initialInput === null) return; // when canceled
+  if (initialInput === null) return; // canceled
   
   const initial = initialInput.trim().toUpperCase();
   if (initial.length < 1 || initial.length > 3) {
