@@ -119,7 +119,7 @@ const exitEditMode = async (day) => {
   }
   setTimeout(() => {
     day.isEditing = false;
-    // If what was saved is today's slot, update the list and show it as a proper record
+    // If today's slot was saved, reload the list so it shows as a saved record
     if (day.date === todayStr) fetchReports();
   }, 100);
 };
@@ -147,7 +147,7 @@ onMounted(fetchReports);
 </script>
 
 <style scoped>
-/* Design following Tab2 (PlanView) */
+/* Styling follows Tab2 (PlanView) */
 .plan-view { padding-bottom: 80px; max-width: 900px; margin: 0 auto; }
 .view-header { margin-bottom: 2.5rem; }
 .title-en { font-size: 1.75rem; font-weight: 900; color: #0f172a; margin-bottom: 0.5rem; }

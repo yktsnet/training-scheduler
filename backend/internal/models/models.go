@@ -29,7 +29,7 @@ type Plan struct {
 }
 
 // Report (daily report)
-// Compound unique constraint on UserID + Date -> needed for the OnConflict upsert
+// The OnConflict upsert needs the compound unique constraint on UserID + Date
 type Report struct {
 	ID      uint   `gorm:"primaryKey" json:"id"`
 	UserID  uint   `gorm:"not null;uniqueIndex:idx_report_user_date" json:"user_id"`
@@ -37,7 +37,7 @@ type Report struct {
 	Content string `gorm:"type:text" json:"content"`
 }
 
-// Progress (state of progress)
+// Progress (progress status)
 type Progress struct {
 	ID          uint    `gorm:"primaryKey" json:"id"`
 	UserID      uint    `gorm:"not null" json:"user_id"`

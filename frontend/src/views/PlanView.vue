@@ -86,7 +86,7 @@ const vFocus = {
 
 const fetchPlans = async () => {
   try {
-    // Get the master menus and the current plans at the same time
+    // Fetch the master menus and the current plans in parallel
     const [menusRes, plansRes] = await Promise.all([
       axios.get('/api/menus'),
       axios.get('/api/plans')
@@ -105,7 +105,7 @@ const fetchPlans = async () => {
       };
     });
 
-    // Sort the display order by the index in the master data too (for consistency)
+    // Display them in master data order too (for consistency)
     plans.value.sort((a, b) => a.displayIndex - b.displayIndex);
 
   } catch (e) {
@@ -177,7 +177,7 @@ onMounted(fetchPlans);
 
 .header-left { display: flex; align-items: center; gap: 1.25rem; }
 
-/* Design of the index number: fully in sync with Tab1 */
+/* Index number: matches Tab1 exactly */
 .index-text { font-size: 1.2rem; font-weight: 900; color: #94a3b8; min-width: 1.5rem; }
 .card-active .index-text { color: #4f46e5; }
 

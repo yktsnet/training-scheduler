@@ -57,7 +57,7 @@ func (h *MenusHandler) SaveSelection(c *gin.Context) {
 			}
 		}
 
-		// Get the existing Plan
+		// Get the existing plans
 		var existingPlans []models.Plan
 		tx.Where("user_id = ?", userID).Find(&existingPlans)
 
@@ -84,7 +84,7 @@ func (h *MenusHandler) SaveSelection(c *gin.Context) {
 					tx.Model(plan).Update("content", updatedContent)
 				}
 			} else {
-				// Create new
+				// Create a new plan
 				var sb strings.Builder
 				for i := 0; i < menu.Days; i++ {
 					sb.WriteString(fmt.Sprintf("%d日目：", i+1))

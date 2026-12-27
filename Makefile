@@ -1,6 +1,6 @@
 .PHONY: build test clean dev-back dev-front dev-dist
 
-# Build the single binary (with the frontend embedded)
+# Build the single binary (frontend embedded)
 # Order: frontend build -> copy dist -> go build
 build:
 	cd frontend && npm ci && npm run build
@@ -22,11 +22,11 @@ dev-front:
 	cd frontend && npm run dev
 
 # Development: start the backend alone (port 5000)
-# Note: backend/dist is needed because of go:embed. Run make dev-dist first the first time
+# Note: go:embed requires backend/dist. Before the first run, run make dev-dist
 dev-back:
 	cd backend && go run main.go
 
-# Development: create a stub of backend/dist (the minimum for go run to pass)
+# Development: create a stub backend/dist (just enough for go run to build)
 dev-dist:
 	mkdir -p backend/dist
 	echo '<!DOCTYPE html><html><body>dev mode - open http://localhost:5173</body></html>' > backend/dist/index.html

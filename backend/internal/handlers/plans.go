@@ -12,7 +12,7 @@ type PlansHandler struct {
 	DB *gorm.DB
 }
 
-// GET /api/plans (get all plans of the user with menu names)
+// GET /api/plans (get all of the user's plans with menu names)
 func (h *PlansHandler) GetPlans(c *gin.Context) {
 	userID := c.GetHeader("X-User-Id")
 	if userID == "" {
@@ -20,7 +20,7 @@ func (h *PlansHandler) GetPlans(c *gin.Context) {
 		return
 	}
 
-	// A struct to match the dictionary format of the Python version
+	// Struct that matches the dict format of the Python version
 	type PlanResponse struct {
 		ID       uint   `json:"id"`
 		MenuName string `json:"menu_name"`
@@ -29,7 +29,7 @@ func (h *PlansHandler) GetPlans(c *gin.Context) {
 
 	var results []PlanResponse
 
-	// Get Plan joined with Menu (SELECT plans.id, menus.name as menu_name, ...)
+	// Fetch plans joined with menus (SELECT plans.id, menus.name as menu_name, ...)
 	err := h.DB.Table("plans").
 		Select("plans.id, menus.name as menu_name, plans.content").
 		Joins("join menus on plans.menu_id = menus.id").
@@ -62,7 +62,7 @@ func (h *PlansHandler) UpdatePlan(c *gin.Context) {
 		return
 	}
 
-	// Update the record where both ID and UserID match (protects other people's data)
+	// Update the record where both ID and UserID match (protects other users' data)
 	result := h.DB.Model(&models.Plan{}).
 		Where("id = ? AND user_id = ?", planID, userID).
 		Update("content", req.Content)

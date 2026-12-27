@@ -64,14 +64,14 @@ func main() {
 		log.Fatalf("failed to migrate database: %v", err)
 	}
 
-	// 3. Initial insert/sync of the master data, or demo mode initialization
+	// 3. Seed or sync the master data, or initialize demo mode
 	isDemoMode := os.Getenv("DEMO_MODE") != "false"
 	if isDemoMode {
 		log.Println("Demo mode is ENABLED. Seeding demo data...")
 		if err := database.SeedDemoData(db); err != nil {
 			log.Fatalf("failed to seed demo data: %v", err)
 		}
-		// Start the goroutine that watches for the automatic reset every 30 minutes
+		// Start a goroutine that checks every 30 minutes whether to reset the demo data
 		go func() {
 			ticker := time.NewTicker(30 * time.Minute)
 			for range ticker.C {
@@ -114,7 +114,7 @@ func main() {
 	adminHandler := &handlers.AdminHandler{DB: db}
 
 	// 6. Register the routes
-	// Group the API
+	// API route group
 	api := r.Group("/api")
 	{
 		api.GET("/menus", menusHandler.GetMenus)
@@ -146,11 +146,11 @@ func main() {
 	}
 
 	// 7. Set up static files and SPA routing
-	// Take the "dist" directory out of the embedded FS as the root
+	// Use the "dist" directory of the embedded FS as the root
 	publicFS, _ := fs.Sub(frontendFS, "dist")
 	staticServer := http.FileServer(http.FS(publicFS))
 
-	// Route requests other than the API to the frontend
+	// Send non-API requests to the frontend
 	r.NoRoute(func(c *gin.Context) {
 		path := c.Request.URL.Path
 
@@ -168,7 +168,7 @@ func main() {
 			return
 		}
 
-		// If the file does not exist, or for access to the root, return index.html (for Vue Router)
+		// For a missing file or the root, return index.html (for Vue Router)
 		indexData, _ := frontendFS.ReadFile("dist/index.html")
 		c.Data(http.StatusOK, "text/html; charset=utf-8", indexData)
 	})

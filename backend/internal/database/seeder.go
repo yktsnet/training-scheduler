@@ -37,7 +37,7 @@ const Report2Content = `今日はGit研修の2日目でした。
 最初はマージ競合の画面に焦りましたが、差分を比較して手動で修正できるようになり、少し自信がつきました！
 月曜日はGitHub上のPull Requestを用いたチーム開発フローを体験します。`
 
-// GetMenuConfigPath resolves the path of menu_config.json depending on whether it runs in the project root or the backend directory
+// GetMenuConfigPath resolves the menu_config.json path, which depends on whether it runs from the project root or the backend directory
 func GetMenuConfigPath() string {
 	if _, err := os.Stat("backend/internal/database/menu_config.json"); err == nil {
 		return "backend/internal/database/menu_config.json"
@@ -46,7 +46,7 @@ func GetMenuConfigPath() string {
 }
 
 // GetDatabasePath resolves the DB path.
-// Precedence: environment variable DB_PATH > run in the project root > run in the backend directory
+// Precedence: DB_PATH environment variable > path from the project root > path from the backend directory
 func GetDatabasePath() string {
 	if path := os.Getenv("DB_PATH"); path != "" {
 		return path
@@ -89,7 +89,7 @@ func SeedMenus(db *gorm.DB) error {
 	}
 	// --------------------------------
 
-	// Update existing data or create new (upsert)
+	// Update existing menus or create new ones (upsert)
 	for _, item := range menuItems {
 		var existing models.Menu
 		if err := db.Limit(1).Find(&existing, item.ID).Error; err != nil {
@@ -101,7 +101,7 @@ func SeedMenus(db *gorm.DB) error {
 				return err
 			}
 		} else {
-			// If the ID already exists, update all fields with the content of the JSON
+			// If the ID already exists, overwrite all fields with the JSON values
 			if err := db.Save(&item).Error; err != nil {
 				return err
 			}
@@ -110,9 +110,9 @@ func SeedMenus(db *gorm.DB) error {
 	return nil
 }
 
-// SeedDemoData empties the database and reinserts dummy demo data based on the current date and time
+// SeedDemoData empties the database and reinserts dummy demo data dated relative to now
 func SeedDemoData(db *gorm.DB) error {
-	// Delete all records of the tables
+	// Delete all rows from the tables
 	db.Exec("DELETE FROM plans")
 	db.Exec("DELETE FROM reports")
 	db.Exec("DELETE FROM progresses")
@@ -130,7 +130,7 @@ func SeedDemoData(db *gorm.DB) error {
 		return err
 	}
 
-	// Calculate dates dynamically (3 days ago, 2 days ago)
+	// Dates relative to today (3 and 2 days ago)
 	today := time.Now().Local()
 	format := "2006-01-02"
 	dayMinus3 := today.AddDate(0, 0, -3).Format(format)
@@ -147,7 +147,7 @@ func SeedDemoData(db *gorm.DB) error {
 		return err
 	}
 
-	// Create the demo daily reports (2 days)
+	// Create demo daily reports for 2 days
 	report1 := models.Report{
 		ID:      1,
 		UserID:  1,
@@ -185,7 +185,7 @@ func SeedDemoData(db *gorm.DB) error {
 	return nil
 }
 
-// HasDemoDrift checks whether the current state of the database has changed from the initial demo state
+// HasDemoDrift reports whether the database differs from the initial demo state
 func HasDemoDrift(db *gorm.DB) bool {
 	var userCount int64
 	var planCount int64
@@ -199,7 +199,7 @@ func HasDemoDrift(db *gorm.DB) bool {
 	db.Model(&models.Progress{}).Count(&progressCount)
 	db.Model(&models.Menu{}).Count(&menuCount)
 
-	// Calculate the expected number of menus in menu_config.json (or the embedded data)
+	// Count the menus expected from menu_config.json (or the embedded data)
 	var menuItems []models.Menu
 	var data []byte
 	externalPath := GetMenuConfigPath()
