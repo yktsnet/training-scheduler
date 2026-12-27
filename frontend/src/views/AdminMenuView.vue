@@ -10,7 +10,7 @@
       </div>
     </div>
 
-    <!-- 新規追加フォームカード -->
+    <!-- Card of the form for adding a new menu -->
     <div class="form-card custom-card">
       <div class="card-header">
         <div class="header-left">
@@ -71,7 +71,7 @@
       </form>
     </div>
 
-    <!-- メニュー一覧 -->
+    <!-- List of menus -->
     <div class="menu-list-section">
       <h3 class="section-title">登録済みの研修メニュー一覧 ({{ menus.length }})</h3>
       
@@ -263,7 +263,7 @@ const deleteMenu = async (menu) => {
   border-color: #ef4444;
 }
 
-/* フォームカード */
+/* Form card */
 .form-card {
   margin-bottom: 3rem;
   background: white;
@@ -359,7 +359,7 @@ const deleteMenu = async (menu) => {
   box-shadow: 0 6px 15px -4px rgba(79, 70, 229, 0.4);
 }
 
-/* 一覧セクション */
+/* List section */
 .section-title {
   font-size: 1.25rem;
   font-weight: 800;

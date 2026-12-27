@@ -46,7 +46,7 @@ func (h *MenusHandler) SaveSelection(c *gin.Context) {
 	}
 
 	err = h.DB.Transaction(func(tx *gorm.DB) error {
-		// チェックが外れたメニューの計画を削除
+		// Delete the plans of unchecked menus
 		if len(req.MenuIDs) > 0 {
 			if err := tx.Where("user_id = ? AND menu_id NOT IN ?", userID, req.MenuIDs).Delete(&models.Plan{}).Error; err != nil {
 				return err
@@ -57,7 +57,7 @@ func (h *MenusHandler) SaveSelection(c *gin.Context) {
 			}
 		}
 
-		// 既存のPlanを取得
+		// Get the existing Plan
 		var existingPlans []models.Plan
 		tx.Where("user_id = ?", userID).Find(&existingPlans)
 
@@ -75,8 +75,8 @@ func (h *MenusHandler) SaveSelection(c *gin.Context) {
 			newHeader := fmt.Sprintf("【%s 研修計画（計%d日間）】", menu.Name, menu.Days)
 
 			if plan, exists := existingMap[mID]; exists {
-				// --- 修正箇所：既存プランのヘッダー（1行目）のみを更新 ---
-				// 正規表現で最初の【...】部分を置換
+				// --- Update only the header (first line) of the existing plan ---
+				// Replace the first 【...】 part with a regular expression
 				re := regexp.MustCompile(`^【.*?】`)
 				updatedContent := re.ReplaceAllString(plan.Content, newHeader)
 				
@@ -84,7 +84,7 @@ func (h *MenusHandler) SaveSelection(c *gin.Context) {
 					tx.Model(plan).Update("content", updatedContent)
 				}
 			} else {
-				// 新規作成
+				// Create new
 				var sb strings.Builder
 				for i := 0; i < menu.Days; i++ {
 					sb.WriteString(fmt.Sprintf("%d日目：", i+1))

@@ -12,7 +12,7 @@ type PlansHandler struct {
 	DB *gorm.DB
 }
 
-// GET /api/plans (ユーザーに紐づく全計画をメニュー名付きで取得)
+// GET /api/plans (get all plans of the user with menu names)
 func (h *PlansHandler) GetPlans(c *gin.Context) {
 	userID := c.GetHeader("X-User-Id")
 	if userID == "" {
@@ -20,7 +20,7 @@ func (h *PlansHandler) GetPlans(c *gin.Context) {
 		return
 	}
 
-	// Python版の辞書形式に合わせるための構造体
+	// A struct to match the dictionary format of the Python version
 	type PlanResponse struct {
 		ID       uint   `json:"id"`
 		MenuName string `json:"menu_name"`
@@ -29,7 +29,7 @@ func (h *PlansHandler) GetPlans(c *gin.Context) {
 
 	var results []PlanResponse
 
-	// PlanとMenuを結合して取得 (SELECT plans.id, menus.name as menu_name, ...)
+	// Get Plan joined with Menu (SELECT plans.id, menus.name as menu_name, ...)
 	err := h.DB.Table("plans").
 		Select("plans.id, menus.name as menu_name, plans.content").
 		Joins("join menus on plans.menu_id = menus.id").
@@ -44,7 +44,7 @@ func (h *PlansHandler) GetPlans(c *gin.Context) {
 	c.JSON(http.StatusOK, results)
 }
 
-// POST /api/plans/:id (特定の計画の内容を更新 - オートセーブ用)
+// POST /api/plans/:id (update the content of a given plan, for autosave)
 func (h *PlansHandler) UpdatePlan(c *gin.Context) {
 	userID := c.GetHeader("X-User-Id")
 	planID := c.Param("id")
@@ -62,7 +62,7 @@ func (h *PlansHandler) UpdatePlan(c *gin.Context) {
 		return
 	}
 
-	// IDとUserIDの両方が一致するレコードを更新 (他人のデータを守る)
+	// Update the record where both ID and UserID match (protects other people's data)
 	result := h.DB.Model(&models.Plan{}).
 		Where("id = ? AND user_id = ?", planID, userID).
 		Update("content", req.Content)

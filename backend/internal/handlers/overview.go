@@ -13,7 +13,7 @@ type OverviewHandler struct {
 	DB *gorm.DB
 }
 
-// GET /api/overview (選択されたメニューの進捗状況のみを取得)
+// GET /api/overview (get the progress of selected menus only)
 func (h *OverviewHandler) GetOverview(c *gin.Context) {
 	userID := c.GetHeader("X-User-Id")
 	if userID == "" {
@@ -80,7 +80,7 @@ func (h *OverviewHandler) GetOverview(c *gin.Context) {
 	c.JSON(http.StatusOK, response)
 }
 
-// POST /api/overview (進捗データの更新)
+// POST /api/overview (update progress data)
 func (h *OverviewHandler) UpdateOverview(c *gin.Context) {
 	userID := c.GetHeader("X-User-Id")
 	if userID == "" {
@@ -120,8 +120,8 @@ func (h *OverviewHandler) UpdateOverview(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"status": "success"})
 }
 
-// parseUserID は X-User-Id ヘッダーの文字列を uint に変換する。
-// 不正な値の場合は (0, false) を返す。
+// parseUserID converts the string of the X-User-Id header to uint.
+// Returns (0, false) for an invalid value.
 func parseUserID(idStr string) (uint, bool) {
 	id, err := strconv.ParseUint(idStr, 10, 64)
 	return uint(id), err == nil

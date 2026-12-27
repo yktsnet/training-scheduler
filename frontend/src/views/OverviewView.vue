@@ -176,7 +176,7 @@ onMounted(fetchOverviews);
   color: #4f46e5;
 }
 
-/* 2列グリッドの指定 */
+/* 2-column grid */
 .list-container { 
   display: grid; 
   grid-template-columns: repeat(2, 1fr); 
@@ -184,7 +184,7 @@ onMounted(fetchOverviews);
   align-items: start;
 }
 
-/* カードのデザイン */
+/* Card design */
 .dash-card {
   background: white;
   border: 1px solid #e2e8f0;
@@ -194,7 +194,7 @@ onMounted(fetchOverviews);
   text-align: left;
 }
 
-/* ヘッダー */
+/* Header */
 .dash-header {
   padding: 1.25rem 1.5rem;
   background: #fff;
@@ -222,10 +222,10 @@ onMounted(fetchOverviews);
 }
 .toggle-btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
 
-/* ボディ */
+/* Body */
 .dash-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
 
-/* 経過日数 */
+/* Days elapsed */
 .day-stats { margin-bottom: 0.5rem; display: flex; align-items: baseline; gap: 6px; }
 .day-count { font-size: 2.2rem; font-weight: 800; color: #0f172a; line-height: 1; }
 .day-total { font-size: 0.85rem; color: #94a3b8; font-weight: 600; }
@@ -233,7 +233,7 @@ onMounted(fetchOverviews);
 .bar-container { height: 6px; background: #f1f5f9; border-radius: 10px; overflow: hidden; }
 .bar-fill { height: 100%; background: #4f46e5; transition: width 0.6s ease; }
 
-/* 設定項目 */
+/* Setting items */
 .settings-area { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1rem; }
 .input-group label { font-size: 0.7rem; font-weight: 700; color: #94a3b8; margin-bottom: 0.4rem; display: block; }
 .input-group input {
@@ -241,7 +241,7 @@ onMounted(fetchOverviews);
   font-size: 0.85rem; color: #334155; outline: none; background: #fcfcfd;
 }
 
-/* 主観評価 */
+/* Subjective rating */
 .section-label { 
   display: flex; justify-content: space-between; align-items: center;
   font-size: 0.7rem; font-weight: 700; color: #64748b; margin-bottom: 0.75rem;
@@ -254,7 +254,7 @@ onMounted(fetchOverviews);
 }
 .slider-ticks { display: flex; justify-content: space-between; font-size: 0.6rem; color: #cbd5e1; margin-top: 0.4rem; font-weight: 600; }
 
-/* メモ欄 */
+/* Memo field */
 .memo-section label { font-size: 0.7rem; font-weight: 700; color: #94a3b8; margin-bottom: 0.5rem; display: block; }
 .flat-textarea {
   width: 100%; border: 1px solid #f1f5f9; border-radius: 8px; background: #fcfcfd;
@@ -264,7 +264,7 @@ onMounted(fetchOverviews);
 
 .is-completed { opacity: 0.6; filter: grayscale(0.5); }
 
-/* レスポンシブ：スマホでの調整 */
+/* Responsive: adjustments for smartphones */
 @media (max-width: 850px) {
   .list-container { grid-template-columns: 1fr; }
 }

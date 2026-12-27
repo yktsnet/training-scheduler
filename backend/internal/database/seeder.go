@@ -37,7 +37,7 @@ const Report2Content = `今日はGit研修の2日目でした。
 最初はマージ競合の画面に焦りましたが、差分を比較して手動で修正できるようになり、少し自信がつきました！
 月曜日はGitHub上のPull Requestを用いたチーム開発フローを体験します。`
 
-// GetMenuConfigPath はプロジェクトルート実行かbackendディレクトリ実行かに応じてmenu_config.jsonのパスを動的に解決します
+// GetMenuConfigPath resolves the path of menu_config.json depending on whether it runs in the project root or the backend directory
 func GetMenuConfigPath() string {
 	if _, err := os.Stat("backend/internal/database/menu_config.json"); err == nil {
 		return "backend/internal/database/menu_config.json"
@@ -45,8 +45,8 @@ func GetMenuConfigPath() string {
 	return "internal/database/menu_config.json"
 }
 
-// GetDatabasePath はDBパスを解決します。
-// 優先順位: 環境変数 DB_PATH > プロジェクトルート実行 > backendディレクトリ実行
+// GetDatabasePath resolves the DB path.
+// Precedence: environment variable DB_PATH > run in the project root > run in the backend directory
 func GetDatabasePath() string {
 	if path := os.Getenv("DB_PATH"); path != "" {
 		return path
@@ -57,12 +57,12 @@ func GetDatabasePath() string {
 	return "instance/database.db"
 }
 
-// SeedMenus は外部JSONファイルを優先し、なければ埋め込みデータを使用してDBを同期します
+// SeedMenus syncs the DB, preferring the external JSON file and falling back to the embedded data
 func SeedMenus(db *gorm.DB) error {
 	var menuItems []models.Menu
 	var data []byte
 
-	// 1. 外部ファイルを探す
+	// 1. Look for the external file
 	externalPath := GetMenuConfigPath()
 	externalData, err := os.ReadFile(externalPath)
 
@@ -76,20 +76,20 @@ func SeedMenus(db *gorm.DB) error {
 		return err
 	}
 
-	// --- 修正箇所：削除ロジックの追加 ---
-	// JSONにあるIDのリストを作成
+	// --- Deletion ---
+	// Build the list of IDs in the JSON
 	var jsonIDs []uint
 	for _, item := range menuItems {
 		jsonIDs = append(jsonIDs, item.ID)
 	}
 
-	// JSONに含まれないIDのメニューをDBから削除
+	// Delete menus whose ID is not in the JSON from the DB
 	if err := db.Where("id NOT IN ?", jsonIDs).Delete(&models.Menu{}).Error; err != nil {
 		return err
 	}
 	// --------------------------------
 
-	// 既存データの更新・新規作成 (Upsert)
+	// Update existing data or create new (upsert)
 	for _, item := range menuItems {
 		var existing models.Menu
 		if err := db.Limit(1).Find(&existing, item.ID).Error; err != nil {
@@ -101,7 +101,7 @@ func SeedMenus(db *gorm.DB) error {
 				return err
 			}
 		} else {
-			// 既存IDがある場合は、JSONの内容で全フィールドを更新
+			// If the ID already exists, update all fields with the content of the JSON
 			if err := db.Save(&item).Error; err != nil {
 				return err
 			}
@@ -110,33 +110,33 @@ func SeedMenus(db *gorm.DB) error {
 	return nil
 }
 
-// SeedDemoData はデータベースを一度空にして、現在の日時を基準としたダミーのデモデータを再投入します
+// SeedDemoData empties the database and reinserts dummy demo data based on the current date and time
 func SeedDemoData(db *gorm.DB) error {
-	// テーブルの全レコード削除
+	// Delete all records of the tables
 	db.Exec("DELETE FROM plans")
 	db.Exec("DELETE FROM reports")
 	db.Exec("DELETE FROM progresses")
 	db.Exec("DELETE FROM users")
 	db.Exec("DELETE FROM menus")
 
-	// メニューのシード
+	// Seed the menus
 	if err := SeedMenus(db); err != nil {
 		return err
 	}
 
-	// デモユーザー (🐶) の作成
+	// Create the demo user (🐶)
 	demoUser := models.User{ID: 1, Emoji: "🐶", Initial: "DM"}
 	if err := db.Create(&demoUser).Error; err != nil {
 		return err
 	}
 
-	// 動的な日付計算 (今日から3日前、2日前)
+	// Calculate dates dynamically (3 days ago, 2 days ago)
 	today := time.Now().Local()
 	format := "2006-01-02"
 	dayMinus3 := today.AddDate(0, 0, -3).Format(format)
 	dayMinus2 := today.AddDate(0, 0, -2).Format(format)
 
-	// デモ研修計画の作成
+	// Create the demo training plan
 	demoPlan := models.Plan{
 		ID:      1,
 		UserID:  1,
@@ -147,7 +147,7 @@ func SeedDemoData(db *gorm.DB) error {
 		return err
 	}
 
-	// デモ日報の作成 (2日分)
+	// Create the demo daily reports (2 days)
 	report1 := models.Report{
 		ID:      1,
 		UserID:  1,
@@ -167,7 +167,7 @@ func SeedDemoData(db *gorm.DB) error {
 		return err
 	}
 
-	// デモ進捗データの作成
+	// Create the demo progress data
 	demoProgress := models.Progress{
 		ID:          1,
 		UserID:      1,
@@ -185,7 +185,7 @@ func SeedDemoData(db *gorm.DB) error {
 	return nil
 }
 
-// HasDemoDrift はデータベースの現在の状態が初期デモ状態から変更されているかをチェックします
+// HasDemoDrift checks whether the current state of the database has changed from the initial demo state
 func HasDemoDrift(db *gorm.DB) bool {
 	var userCount int64
 	var planCount int64
@@ -199,7 +199,7 @@ func HasDemoDrift(db *gorm.DB) bool {
 	db.Model(&models.Progress{}).Count(&progressCount)
 	db.Model(&models.Menu{}).Count(&menuCount)
 
-	// menu_config.json (または埋め込みデータ) の期待メニュー件数を算出
+	// Calculate the expected number of menus in menu_config.json (or the embedded data)
 	var menuItems []models.Menu
 	var data []byte
 	externalPath := GetMenuConfigPath()

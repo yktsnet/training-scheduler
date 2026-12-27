@@ -23,8 +23,8 @@ dist/
 .db_data/
 # Go binary
 backend/training-app
-# Build artifacts (frontend embed用の中間ファイル)
+# Build artifacts (intermediate files for the frontend embed)
 backend/dist/
-# Database (実データは除外)
+# Database (real data is excluded)
 instance/database.db
 backend/instance/database.db

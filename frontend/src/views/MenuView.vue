@@ -4,7 +4,7 @@
       <h2 class="title-en">Curriculum Selection 🔍</h2>
       <p class="subtitle">研修項目を選択してください。番号順に進めていくのがスムーズです。</p>
       
-      <!-- 追加：チェックが0件のときに表示するアラートメッセージ -->
+      <!-- Alert message shown when nothing is checked -->
       <transition name="fade">
         <div v-if="selectedIds.length === 0" class="selection-guide-alert">
           💡 まずは研修項目を1つ以上チェックして、下部の「Generate Roadmap」ボタンを押してください。
@@ -92,7 +92,7 @@ const fetchMenus = async () => {
     const res = await axios.get('/api/menus');
     menus.value = res.data;
     
-    // 既にプランがあるものを初期チェック
+    // Initially check those that already have a plan
     const planRes = await axios.get('/api/plans');
     const existingMenuNames = planRes.data.map(p => p.menu_name);
     selectedIds.value = menus.value
@@ -172,7 +172,7 @@ onMounted(fetchMenus);
   gap: 1.5rem;
 }
 
-/* インデックス番号のスタイル */
+/* Style of the index number */
 .index-number {
   font-family: 'Inter', sans-serif;
   font-size: 1.2rem; font-weight: 900; color: #64748b;
@@ -222,7 +222,7 @@ onMounted(fetchMenus);
 .checkbox-container input:checked + .custom-check { background: #4f46e5; border-color: #4f46e5; }
 .checkbox-container input:checked + .custom-check::after { content: "✓"; color: white; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-weight: 900; }
 
-/* フッターボタン対策 */
+/* For the footer button */
 .footer-container {
   position: fixed; bottom: 0; left: 0; right: 0; padding: 25px;
   background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px);
@@ -235,14 +235,14 @@ onMounted(fetchMenus);
 }
 .btn-generate:disabled { background: #cbd5e1; color: #94a3b8 !important; cursor: not-allowed; box-shadow: none; }
 
-/* 追加：未選択時のガイドアラートのスタイル */
+/* Style of the guide alert shown when nothing is selected */
 .selection-guide-alert {
   margin-top: 1rem;
   padding: 12px 20px;
-  background-color: #fff7ed; /* 温かみのある薄いオレンジ */
+  background-color: #fff7ed; /* a warm, light orange */
   border: 1px solid #ffedd5;
   border-radius: 10px;
-  color: #ea580c;            /* 視認性の良い濃いオレンジ */
+  color: #ea580c;            /* a dark orange that is easy to see */
   font-size: 0.9rem;
   font-weight: 700;
   display: inline-block;
@@ -256,7 +256,7 @@ onMounted(fetchMenus);
   opacity: 0;
 }
 
-/* ========== モバイル対応のレスポンシブスタイル ========== */
+/* ========== Responsive styles for mobile ========== */
 @media (max-width: 768px) {
   .menu-view { padding-bottom: 100px; }
   .view-header { margin-bottom: 1.5rem; }
@@ -268,7 +268,7 @@ onMounted(fetchMenus);
     border-radius: 12px;
   }
   
-  /* カードヘッダーのスマホレイアウト */
+  /* Smartphone layout of the card header */
   .card-header {
     display: flex;
     flex-direction: row;
@@ -307,7 +307,7 @@ onMounted(fetchMenus);
     font-size: 0.85rem;
   }
   
-  /* カードコンテンツの1カラム化 */
+  /* Single-column card content */
   .card-content {
     grid-template-columns: 1fr;
     gap: 1.25rem;
@@ -325,7 +325,7 @@ onMounted(fetchMenus);
     margin-top: 1rem;
   }
   
-  /* フッターボタンの最適化 */
+  /* Optimize the footer button */
   .footer-container {
     padding: 15px;
   }

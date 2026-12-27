@@ -51,7 +51,7 @@ jobs:
 
       - name: Build Go binary
         working-directory: backend
-        # glebarez/sqlite は Pure Go のため CGO_ENABLED=0 で問題なし
+        # glebarez/sqlite is pure Go, so CGO_ENABLED=0 is fine
         run: CGO_ENABLED=0 go build -ldflags="-s -w" -o training-app .
 
       - uses: actions/upload-artifact@v7

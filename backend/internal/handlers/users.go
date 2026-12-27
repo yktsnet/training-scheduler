@@ -14,7 +14,7 @@ type UsersHandler struct {
 	DB *gorm.DB
 }
 
-// GET /api/users (アニマル一覧取得)
+// GET /api/users (get the list of animals)
 func (h *UsersHandler) GetUsers(c *gin.Context) {
 	var users []models.User
 	if err := h.DB.Find(&users).Error; err != nil {
@@ -24,7 +24,7 @@ func (h *UsersHandler) GetUsers(c *gin.Context) {
 	c.JSON(http.StatusOK, users)
 }
 
-// POST /api/users (新しいアニマルでログイン/登録)
+// POST /api/users (log in / register with a new animal)
 func (h *UsersHandler) CreateUser(c *gin.Context) {
 	var req struct {
 		Emoji   string `json:"emoji" binding:"required"`
@@ -42,7 +42,7 @@ func (h *UsersHandler) CreateUser(c *gin.Context) {
 		return
 	}
 
-	// すでに使われているかチェック
+	// Check whether it is already used
 	var existing models.User
 	if err := h.DB.Where("emoji = ?", req.Emoji).First(&existing).Error; err == nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Already taken"})
@@ -61,12 +61,12 @@ func (h *UsersHandler) CreateUser(c *gin.Context) {
 	c.JSON(http.StatusOK, newUser)
 }
 
-// DELETE /api/users/:id (アニマルデータの削除)
+// DELETE /api/users/:id (delete the data of an animal)
 func (h *UsersHandler) DeleteUser(c *gin.Context) {
 	id := c.Param("id")
 
 	err := h.DB.Transaction(func(tx *gorm.DB) error {
-		// 関連データの削除 (Flaskの delete().delete() 相当)
+		// Delete related data (equivalent to delete().delete() in Flask)
 		if err := tx.Where("user_id = ?", id).Delete(&models.Plan{}).Error; err != nil {
 			return err
 		}
@@ -76,7 +76,7 @@ func (h *UsersHandler) DeleteUser(c *gin.Context) {
 		if err := tx.Where("user_id = ?", id).Delete(&models.Progress{}).Error; err != nil {
 			return err
 		}
-		// 最後にユーザー自身を削除
+		// Finally delete the user itself
 		if err := tx.Delete(&models.User{}, id).Error; err != nil {
 			return err
 		}

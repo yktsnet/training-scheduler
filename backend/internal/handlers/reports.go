@@ -13,7 +13,7 @@ type ReportsHandler struct {
 	DB *gorm.DB
 }
 
-// GET /api/reports (ユーザーの全日報を取得)
+// GET /api/reports (get all daily reports of the user)
 func (h *ReportsHandler) GetReports(c *gin.Context) {
 	userID := c.GetHeader("X-User-Id")
 	if userID == "" {
@@ -29,7 +29,7 @@ func (h *ReportsHandler) GetReports(c *gin.Context) {
 	c.JSON(http.StatusOK, reports)
 }
 
-// POST /api/reports (日報の保存・更新)
+// POST /api/reports (save or update a daily report)
 func (h *ReportsHandler) SaveReport(c *gin.Context) {
 	userID := c.GetHeader("X-User-Id")
 	if userID == "" {
@@ -50,7 +50,7 @@ func (h *ReportsHandler) SaveReport(c *gin.Context) {
 	}
 	req.UserID = uid
 
-	// (user_id, date) の複合ユニーク制約が models.go に定義済みのため有効
+	// Works because the compound unique constraint on (user_id, date) is defined in models.go
 	err := h.DB.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "user_id"}, {Name: "date"}},
 		DoUpdates: clause.AssignmentColumns([]string{"content"}),
