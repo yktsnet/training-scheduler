@@ -13,7 +13,7 @@ A training support tool that encourages new employees to work autonomously. It c
 | Login | Curriculum selection |
 |---|---|
 | ![Login screen](src/animals.png) | ![Curriculum selection screen](src/menu.png) |
-| Picking an animal emoji is all it takes to identify you. No password or account sign-up, so you can get started while sitting side by side | Choose from a list of training menus after reading each one's overview, estimated days, prerequisites, and skills gained. The order you pick them in becomes the roadmap |
+| Picking an animal emoji is all it takes to identify you. No password or account sign-up, so you can get started while sitting side by side | Choose from a list of training menus after reading each one's overview, estimated days, prerequisites, and skills gained. The roadmap lists them in the same order as this menu list |
 
 | Training plan | Dashboard |
 |---|---|
@@ -54,7 +54,7 @@ This is a training planner for small teams whose members trust each other. Unlik
 - **Proactive Planning**: The system provides only the framework; new hires write their specific plans in their own words.
 - **Visible Reflection**: Instead of calculating a mechanical completion percentage, the tool shares each person's "subjective sense of drift" (how the work feels to them) with the manager.
 - **Non-intrusive Monitoring**: Managers don't get in the way of new hires' autonomy. They watch quietly from the dashboard and step in only when needed.
-- **Loose Identification (Animal Login)**: Instead of strict password authentication, you log in just by picking an animal emoji. This playful approach to accounts assumes that team members trust each other. To avoid confusion when multiple people use the same animal, you can set an optional initial (e.g., "YT") at registration.
+- **Loose Identification (Animal Login)**: Instead of strict password authentication, you log in just by picking an animal emoji. This playful approach to accounts assumes that team members trust each other. Each animal can be taken by only one user, and at registration you also enter an initial (e.g., "YT") so that others can tell whose animal it is.
 
 ### Demo Mode
 
@@ -72,7 +72,7 @@ The app has a "Demo Mode" for demonstrations (enabled by default).
 - **Editing Training Menus**:
   - Add, edit, and delete training menus from the admin panel (password-authenticated). Changes are automatically synced to `menu_config.json`.
 - **Checking Progress (Oversight)**:
-  - The Dashboard (Overview) lists all trainees' training start dates, progress status (sense of progress), status notes, and past reports.
+  - The Dashboard (Overview) shows, for the current animal, the start date, sense of progress, status note, and completion state of each selected training menu. To check another trainee, switch to their animal with the 🐾 button. Their past reports are on the Daily Log tab.
 
 ---
 
@@ -81,7 +81,7 @@ The app has a "Demo Mode" for demonstrations (enabled by default).
 ### User (Animal Login)
 
 - **Role**: Identifies each person using the app (new hires, mentors).
-- **Fields**: `emoji` (unique emoji like 🦁 or 🐰), initials (1–3 uppercase English letters).
+- **Fields**: `emoji` (unique emoji like 🦁 or 🐰), initials (required, 1–3 characters; letters are converted to uppercase).
 
 ### Menu (Curriculum)
 
@@ -121,7 +121,7 @@ graph TD
     Menu["Training Menu <br>(Common Curriculum)"] --> Plan["① Individual Plan <br>(Free-form Goals)"]
     Plan -->|Daily execution and reflection| Report["② Daily Report <br>(Facts and Reflections)"]
     Report -->|Subjective self-assessment| Progress["③ Sense of Progress / Drift <br>(Self-assessment 1–5)"]
-    Progress -->|Auto-aggregation of progress| Dashboard["④ Overall Dashboard <br>(Overview)"]
+    Progress -->|Shown per menu item| Dashboard["④ Dashboard <br>(Overview)"]
 
     %% 3. How stakeholders act on the data flow (top-to-bottom arrows)
     Admin -->|Register/edit curriculum| Menu
@@ -130,7 +130,7 @@ graph TD
     Newcomer -->|Record daily events| Report
     Newcomer -->|Evaluate sense of progress| Progress
     
-    Mentor -->|Get overview from dashboard| Dashboard
+    Mentor -->|Check each trainee on the dashboard| Dashboard
 ```
 
 ---
